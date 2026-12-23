@@ -27,6 +27,7 @@
         <button data-tab="players">球员球探</button>
         <button data-tab="teams">球队风格</button>
         <button data-tab="model">模型方法</button>
+        <button data-tab="data">数据口径</button>
       </nav>
       <a class="gh" href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
@@ -161,6 +162,7 @@
             <select id="matchSelect"></select>
           </label>
         </div>
+        <div class="brief card" id="matchBrief"></div>
         <div class="match-layout">
           <div class="card pitch-card">
             <div class="card-title">
@@ -251,6 +253,10 @@
       <div class="pane" id="pane-model">
         <div id="modelContent"></div>
       </div>
+
+      <div class="pane" id="pane-data">
+        <div id="dataContent"></div>
+      </div>
     </section>
   </main>
 
@@ -262,12 +268,17 @@
       </div>
       <div>
         <a href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">源代码与复现说明 ↗</a>
+        &nbsp;·&nbsp; 作品集：<a href="https://qq3505671095-coder.github.io/gamepulse/" target="_blank" rel="noopener">GamePulse</a> ·
+        <a href="https://qq3505671095-coder.github.io/shopops/" target="_blank" rel="noopener">ShopOps</a> ·
+        <a href="https://qq3505671095-coder.github.io/incrementlab/" target="_blank" rel="noopener">IncrementLab</a> ·
+        <a href="https://qq3505671095-coder.github.io/portfolio/" target="_blank" rel="noopener">全部作品</a>
         &nbsp;·&nbsp; 林存哲 · 2026
       </div>
     </div>
   </footer>
 
   <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+  <div id="printArea"></div>
   <script src="assets/app.js"></script>
 </body>
 </html>

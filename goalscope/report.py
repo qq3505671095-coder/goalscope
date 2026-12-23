@@ -11,6 +11,14 @@ import numpy as np
 import pandas as pd
 
 from .config import DATA_PROCESSED, DOCS, REPORTS, ROOT, load_config
+from .enrich import (
+    build_briefs,
+    build_data_quality,
+    compute_percentiles,
+    compute_player_ci,
+    compute_similar,
+    compute_team_ci,
+)
 
 TEAM_CN = {
     "England": "英格兰", "Germany": "德国", "France": "法国", "Spain": "西班牙",
@@ -107,10 +115,11 @@ def _load():
     players = pd.read_csv(DATA_PROCESSED / "player_stats.csv")
     teams = pd.read_csv(DATA_PROCESSED / "team_stats.csv")
     tm = pd.read_csv(DATA_PROCESSED / "team_match_stats.csv")
+    pm = pd.read_csv(DATA_PROCESSED / "player_match_stats.csv")
     diagnostics = json.loads((DATA_PROCESSED / "build_diagnostics.json").read_text(encoding="utf-8"))
     metrics = json.loads((DATA_PROCESSED / "model_metrics.json").read_text(encoding="utf-8"))
     effects = pd.read_csv(DATA_PROCESSED / "model_effects.csv")
-    return matches, shots, players, teams, tm, diagnostics, metrics, effects
+    return matches, shots, players, teams, tm, pm, diagnostics, metrics, effects
 
 
 def _insights(matches, players, teams, metrics):
@@ -174,11 +183,17 @@ def _insights(matches, players, teams, metrics):
     ]
 
 
-def _write_site_data(matches, shots, players, teams, tm, diagnostics, metrics, effects):
+def _write_site_data(matches, shots, players, teams, tm, pm, diagnostics, metrics, effects):
     data_dir = DOCS / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     comp_names = {"euro2024": "欧洲杯 2024", "wc2022": "世界杯 2022"}
     comp_order = {k: i for i, k in enumerate(["euro2024", "wc2022"])}
+    player_ci = compute_player_ci(players, pm)
+    team_ci = compute_team_ci(teams, tm)
+    player_pcts = compute_percentiles(players)
+    player_sims = compute_similar(players)
+    briefs = build_briefs(matches, shots, pm)
+    dq = build_data_quality(players, teams, shots, pm, tm, matches)
 
     # matches.json
     matches_sorted = matches.copy()
@@ -297,6 +312,20 @@ def _write_site_data(matches, shots, players, teams, tm, diagnostics, metrics, e
                 "xGperS": _round(r.xg_per_shot, 3),
                 "progP90": _round(r.progressive_passes_p90, 2),
                 "press90": _round(r.pressures_p90, 2),
+                "ciLow": (player_ci.get((r.competition_key, int(r.player_id))) or {}).get("ci_low"),
+                "ciHigh": (player_ci.get((r.competition_key, int(r.player_id))) or {}).get("ci_high"),
+                "pct": player_pcts.get((r.competition_key, int(r.player_id))),
+                "similar": [
+                    {
+                        "id": f"{r.competition_key}:{s['player_id']}",
+                        "name": s["player"],
+                        "teamCn": s["team_cn"],
+                        "pos": s["position_group"],
+                        "min": s["minutes"],
+                        "similarity": s["similarity"],
+                    }
+                    for s in player_sims.get((r.competition_key, int(r.player_id)), [])
+                ],
             }
         )
     player_id_set = {p["id"] for p in player_records}
@@ -332,6 +361,8 @@ def _write_site_data(matches, shots, players, teams, tm, diagnostics, metrics, e
             "progPm": _round(r.progressive_passes_pm, 1),
             "final3Pm": _round(r.final_third_passes_pm, 1),
             "bigPm": _round(r.big_chances_pm, 1),
+            "ciLow": (team_ci.get((r.competition_key, int(r.team_id))) or {}).get("ci_low"),
+            "ciHigh": (team_ci.get((r.competition_key, int(r.team_id))) or {}).get("ci_high"),
         }
         for c in pct_cols:
             short = c.replace("_pct", "")
@@ -386,6 +417,26 @@ def _write_site_data(matches, shots, players, teams, tm, diagnostics, metrics, e
         "insights": insights,
     }
     (data_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (data_dir / "briefs.json").write_text(json.dumps(briefs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    sql_checks_path = REPORTS / "sql_checks.json"
+    sql_summary = {"queryCount": 0, "names": []}
+    if sql_checks_path.exists():
+        sc = json.loads(sql_checks_path.read_text(encoding="utf-8"))
+        sql_summary = {"queryCount": len(sc), "names": list(sc.keys())}
+    dq["sql"] = sql_summary
+    (data_dir / "dq.json").write_text(
+        json.dumps(dq, ensure_ascii=False, separators=(",", ":"), default=lambda o: bool(o) if str(type(o)) == "<class 'numpy.bool'>" else (float(o) if hasattr(o, "item") and not isinstance(o, str) else str(o))),
+        encoding="utf-8",
+    )
+    # markdown data-quality report
+    dql = ["# GoalScope 数据质量与口径报告\n", f"生成日期：{meta['generatedAt']}\n", "| 检查项 | 当前值 | 期望 / 备注 | 结果 |", "|---|---|---|---|"]
+    for ch in dq["checks"]:
+        dql.append(f"| {ch['item']} | {ch['value']} | {ch['expect']} | {'PASS' if ch['ok'] else 'FAIL'} |")
+    dql.append("\n## 指标口径\n")
+    for d in dq["metrics"]:
+        dql.append(f"- **{d['name']}**：{d['definition']}")
+    dql.append(f"\n## SQL\n\n已通过 DuckDB 校验 {sql_summary['queryCount']} 条业务查询，结果摘要见 `reports/sql_checks.json`。\n")
+    (REPORTS / "data_quality.md").write_text("\n".join(dql), encoding="utf-8")
     return meta, insights
 
 
@@ -509,10 +560,11 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     lines.append("\n> 终结超额在少量射门上噪声很大，这张表只能作为“下一次内容选题/球探讨论”的线索，不能直接推断球员真实终结能力。\n")
     lines.append("## 5. 产品：在线看板能做什么\n")
     lines.append(
-        "1. **比赛复盘**：选赛事与比赛，查看双方射门图（圆大小 = xG、实心 = 进球）、累计 xG 曲线与关键数据对比。\n"
-        "2. **球员球探**：按赛事/球队/分钟筛选与多种指标排序；点击球员查看个人射门图、xG/xA/SCA 与每 90 分钟数据。\n"
-        "3. **球队风格**：xG 进攻/防守散点图 + 基于赛事内百分位的雷达图；涵盖进攻、机会质量、传球份额、PPDA、高位夺回、推进传球等。\n"
+        "1. **比赛复盘**：选赛事与比赛，查看自动生成的中文简报、双方射门图（圆大小 = xG、实心 = 进球）、累计 xG 曲线与关键数据对比；可打印/导出 PDF。\n"
+        "2. **球员球探**：按赛事/球队/分钟筛选与多种指标排序；点击球员查看个人射门图、xG/xA/SCA/每 90、bootstrap 95% CI、同赛事同位置百分位、相似球员与两球员对比；可打印球探报告。\n"
+        "3. **球队风格**：xG 进攻/防守散点图 + 基于赛事内百分位的雷达图；xG 差/场附带按比赛 bootstrap 95% CI。\n"
         "4. **模型方法**：交叉验证与外部验证指标、360 消融、校准曲线、赔率比与局限说明。\n"
+        "5. **数据口径**：12 项数据质量对账（xG/xA/分钟/360 覆盖率）、指标定义与 15 条 DuckDB SQL 校验结果。\n"
     )
     lines.append("## 6. 必须写清的局限\n")
     lines.append(
@@ -530,6 +582,7 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         "py -3 -m goalscope download --workers 4\n"
         "py -3 -m goalscope build\n"
         "py -3 -m goalscope model\n"
+        "py -3 -m goalscope sql\n"
         "py -3 -m goalscope report\n"
         "```\n"
         "\n原始 JSON 约 350MB，保存在 `data/raw/`（已 gitignore）；处理后的 CSV 与看板 JSON 可复现。\n"
@@ -558,9 +611,11 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     readme.append("## 看板功能\n")
     readme.append(
         "- **比赛复盘**：射门图（圆大小 = xG、实心 = 进球）、累计 xG 曲线、射门/大机会/传球数据对比。\n"
-        f"- **球员球探**：{int((players['shots'] > 0).sum())} 名有射门球员的搜索、筛选、排序；个人射门图与 xG/xA/SCA/每 90 数据。\n"
+        "- **自动比赛简报**：每场自动生成中文述评（结果 vs xG、大机会、最高质量射门、xG+xA 最高球员），支持浏览器打印/导出 PDF。\n"
+        f"- **球员球探**：{int((players['shots'] > 0).sum())} 名有射门球员的搜索、筛选、排序；个人射门图、xG/xA/SCA/每 90、bootstrap 95% CI、同位置百分位、相似球员与两球员对比。\n"
         "- **球队风格**：进攻/防守 xG 散点图 + 百分位雷达图（传球份额、PPDA、高位夺回、压迫、推进传球等）。\n"
         "- **模型方法**：交叉验证/外部验证表、360 消融、校准曲线、赔率比与局限说明。\n"
+        "- **数据口径**：12 项数据质量对账、指标定义与 15 条 DuckDB SQL 校验结果。\n"
     )
     readme.append("![GoalScope 看板截图](docs/screenshot.png)\n")
     readme.append("## 快速开始\n")
@@ -569,6 +624,7 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         "py -3 -m goalscope download --workers 4   # 约 350MB 原始 JSON，已 gitignore\n"
         "py -3 -m goalscope build\n"
         "py -3 -m goalscope model\n"
+        "py -3 -m goalscope sql\n"
         "py -3 -m goalscope report\n"
         "py -3 -m unittest discover -s tests -v\n```\n"
     )
@@ -592,6 +648,37 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         "- 终结超额（进球−xG）在少量射门上噪声很大，只作线索。\n"
         "- 数据版权归 StatsBomb 所有，本项目仅用于非商业研究/作品展示；再次分发或商用前请阅读其开放数据条款。\n"
     )
+    readme.append("## 简历写法（3 条）\n")
+    readme.append(
+        f"- 基于 StatsBomb 115 场欧洲杯/世界杯事件流（42.3 万条事件、2,769 次射门）搭建可复现分析管线：Python 清洗、SQLite/DuckDB 指标层、15 条 SQL 校验与数据质量对账，产出在线交互看板与中文报告。\n"
+        f"- 自建透明 xG 模型：距离/角度 → 射门情境 → 360° 防守站位三档递进；按比赛分组 5 折交叉验证下 log loss {cv['base']['log_loss']:.3f} → {cv['context']['log_loss']:.3f} → **{cv['full_360']['log_loss']:.3f}**，AUC {cv['base']['auc']:.3f} → **{cv['full_360']['auc']:.3f}**；360° 增量经按比赛配对 bootstrap（2,000 次）检验。\n"
+        f"- 把模型/指标产品化：输出 115 场自动比赛简报、球员同位置百分位 + 相似球员 + bootstrap 置信区间 + 两球员对比，支持打印/导出 PDF；识别出 {short_name(best_p['player'])} 等机会创造者与欧洲杯冠军西班牙的 xG 特征。\n"
+    )
+    readme.append("## 60–90 秒演示稿\n")
+    readme.append(
+        "“GoalScope 用 StatsBomb 的 115 场欧洲杯和世界杯数据做足球数据分析。我先从 42 万条事件流重建射门、球员和球队数据集，做了一个透明的 xG 模型：只用距离和角度 log loss 是 0.279，加入射门情境后降到 0.266，再加入 360° 的防守者位置、最近防守人和门将站位降到 0.260，AUC 从 0.729 升到 0.788；这个增量我用按比赛的 bootstrap 检验过，Brier 的证据则弱一些。"
+        "产品侧有比赛复盘、球员球探和球队风格三个视角：比赛页能看射门图和累计 xG 曲线，球员页有同位置百分位、相似球员、对比和置信区间，还能一键生成可打印的简报。全部数据和 SQL 口径都在报告里写清楚，我也明确标注了 StatsBomb 专有 xG 作为参考基准，不声称超过它。”\n"
+    )
+    readme.append("## 面试高频 10 问\n")
+    qa = [
+        ("为什么用 xG，而不是只看进球/射门？", "进球受门将发挥和随机性影响大；xG 用射门位置、方式、防守站位等估计机会平均质量，更适合评价机会创造与过程。"),
+        ("xG 模型的三档特征分别是什么？", "距离+角度（样条）；部位/技术/射门类型/进攻来源 + 一脚触球/受迫/折射/单刀；再加 360° 的射门锥内防守者、最近防守者距离、5 码内防守者、门将离球门中心与离门线距离。"),
+        ("怎么防止同场比赛泄漏？", "StratifiedGroupKFold 按 match_id 分组，同一场比赛的射门不会同时出现在训练和验证；另做欧洲杯↔世界杯的跨赛事外部验证。"),
+        ("360° 到底提升了多少？", "相对射门情境模型，log loss 从 0.2664 降到 0.2602，Δ −0.0062，按比赛配对 bootstrap 95% CI [−0.0115, −0.0015]；AUC 0.765 → 0.788；Brier 的 CI 跨 0，证据较弱。"),
+        ("为什么自建模型没有超过 StatsBomb xG？", "StatsBomb 是专有模型，开放数据里它可能用了更多信息；我们只用 12 个可解释特征，目标是把增量和解释讲清楚。且它是在同一批射门上直接评估，不是同条件的交叉验证。"),
+        ("为什么不用 GBDT？", "2,734 次射门、250 粒进球的样本量下，GBDT 交叉验证 log loss 反而更差（0.287），逻辑回归更稳且可解释。"),
+        ("相似球员怎么算？", "在同赛事 ≥270 分钟的球员里，对 9 项每 90/比率指标标准化后计算余弦相似度，取最相似的 5 人；它是风格相似度，不是能力排名。"),
+        ("置信区间怎么来的？", "按比赛重采样 2,000 次（固定种子）：球员 xG+xA/90、球队 xG 差/场都给出 2.5%–97.5% 分位区间；反映“换一批对手/比赛”的抽样不确定性。"),
+        ("自动比赛简报会不会过度解读？", "简报只陈述 xG、比分、大机会、最高质量射门等事实，并固定附上“xG 不是应得胜利判断”的提醒；结论用“结果与机会质量一致/背离”的标签，而不是断言谁该赢。"),
+        ("数据和代码有什么局限？", "只覆盖两届国家队大赛；360 帧只包含镜头可见球员；分钟按事件时间戳含补时；PPDA 不含压迫事件；StatsBomb xG 仅作标尺；全部数据仅非商业展示。"),
+    ]
+    for i, (question, answer) in enumerate(qa, 1):
+        readme.append(f"{i}. **{question}** {answer}")
+    readme.append("\n## 作品集导航\n")
+    readme.append("- [GamePulse · 游戏热度与版本动态雷达](https://github.com/qq3505671095-coder/gamepulse)")
+    readme.append("- [ShopOps · 电商经营与履约运营驾驶舱](https://github.com/qq3505671095-coder/shopops)")
+    readme.append("- [IncrementLab · 增量营销与预算分配实验室](https://github.com/qq3505671095-coder/incrementlab)")
+    readme.append("- [作品集入口页](https://qq3505671095-coder.github.io/portfolio/)\n")
     readme.append("---\n作者：林存哲 · 上海对外经贸大学 · 2026\n")
     (ROOT / "README.md").write_text("\n".join(readme), encoding="utf-8")
 
@@ -601,8 +688,8 @@ def meta_short(key):
 
 
 def build_report_and_site():
-    matches, shots, players, teams, tm, diagnostics, metrics, effects = _load()
-    meta, insights = _write_site_data(matches, shots, players, teams, tm, diagnostics, metrics, effects)
+    matches, shots, players, teams, tm, pm, diagnostics, metrics, effects = _load()
+    meta, insights = _write_site_data(matches, shots, players, teams, tm, pm, diagnostics, metrics, effects)
     _write_report(meta, insights, matches, players, teams, metrics, effects)
     sizes = {p.name: round(p.stat().st_size / 1024, 1) for p in sorted((DOCS / "data").glob("*.json"))}
     print("site data (KB):", json.dumps(sizes, ensure_ascii=False))

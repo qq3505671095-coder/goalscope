@@ -11,5 +11,8 @@
     "euro2024": 0.9909,
     "wc2022": 0.9849
   },
-  "xg_total": 276.71
+  "xg_total": 276.71,
+  "player_match_rows": 3584,
+  "player_match_xg": 276.71,
+  "player_match_xa": 176.39
 }

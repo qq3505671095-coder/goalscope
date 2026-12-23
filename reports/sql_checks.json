@@ -1,0 +1,537 @@
+{
+  "top_scorers": {
+    "rows": 10,
+    "columns": [
+      "player",
+      "team",
+      "competition_key",
+      "goals",
+      "xg",
+      "xa"
+    ],
+    "preview": [
+      {
+        "player": "Kylian Mbappé Lottin",
+        "team": "France",
+        "competition_key": "wc2022",
+        "goals": 8.0,
+        "xg": 4.23,
+        "xa": 0.84
+      },
+      {
+        "player": "Lionel Andrés Messi Cuccittini",
+        "team": "Argentina",
+        "competition_key": "wc2022",
+        "goals": 7.0,
+        "xg": 6.03,
+        "xa": 2.45
+      },
+      {
+        "player": "Olivier Giroud",
+        "team": "France",
+        "competition_key": "wc2022",
+        "goals": 4.0,
+        "xg": 3.04,
+        "xa": 0.14
+      }
+    ]
+  },
+  "biggest_xg_overperformance": {
+    "rows": 10,
+    "columns": [
+      "player",
+      "team",
+      "competition_key",
+      "goals",
+      "xg",
+      "goals_minus_xg"
+    ],
+    "preview": [
+      {
+        "player": "Kylian Mbappé Lottin",
+        "team": "France",
+        "competition_key": "wc2022",
+        "goals": 8.0,
+        "xg": 4.23,
+        "goals_minus_xg": 3.77
+      },
+      {
+        "player": "Cody Mathès Gakpo",
+        "team": "Netherlands",
+        "competition_key": "euro2024",
+        "goals": 3.0,
+        "xg": 0.88,
+        "goals_minus_xg": 2.12
+      },
+      {
+        "player": "Jamal Musiala",
+        "team": "Germany",
+        "competition_key": "euro2024",
+        "goals": 3.0,
+        "xg": 0.9,
+        "goals_minus_xg": 2.1
+      }
+    ]
+  },
+  "biggest_xg_underperformance": {
+    "rows": 10,
+    "columns": [
+      "player",
+      "team",
+      "competition_key",
+      "shots",
+      "goals",
+      "xg",
+      "xg_minus_goals"
+    ],
+    "preview": [
+      {
+        "player": "Cristiano Ronaldo dos Santos Aveiro",
+        "team": "Portugal",
+        "competition_key": "euro2024",
+        "shots": 23.0,
+        "goals": 0.0,
+        "xg": 2.97,
+        "xg_minus_goals": 2.97
+      },
+      {
+        "player": "Lautaro Javier Martínez",
+        "team": "Argentina",
+        "competition_key": "wc2022",
+        "shots": 14.0,
+        "goals": 0.0,
+        "xg": 2.12,
+        "xg_minus_goals": 2.12
+      },
+      {
+        "player": "Kai Havertz",
+        "team": "Germany",
+        "competition_key": "euro2024",
+        "shots": 19.0,
+        "goals": 2.0,
+        "xg": 3.78,
+        "xg_minus_goals": 1.78
+      }
+    ]
+  },
+  "top_creators_per90": {
+    "rows": 10,
+    "columns": [
+      "player",
+      "team",
+      "competition_key",
+      "minutes",
+      "goals",
+      "xg",
+      "xa",
+      "xg_xa_p90"
+    ],
+    "preview": [
+      {
+        "player": "Lionel Andrés Messi Cuccittini",
+        "team": "Argentina",
+        "competition_key": "wc2022",
+        "minutes": 734.0,
+        "goals": 7.0,
+        "xg": 6.03,
+        "xa": 2.45,
+        "xg_xa_p90": 1.04
+      },
+      {
+        "player": "Kai Havertz",
+        "team": "Germany",
+        "competition_key": "euro2024",
+        "minutes": 400.0,
+        "goals": 2.0,
+        "xg": 3.78,
+        "xa": 0.2,
+        "xg_xa_p90": 0.896
+      },
+      {
+        "player": "Robert Lewandowski",
+        "team": "Poland",
+        "competition_key": "wc2022",
+        "minutes": 390.0,
+        "goals": 2.0,
+        "xg": 3.13,
+        "xa": 0.41,
+        "xg_xa_p90": 0.817
+      }
+    ]
+  },
+  "top_sca_per90": {
+    "rows": 10,
+    "columns": [
+      "player",
+      "team",
+      "competition_key",
+      "sca_per90",
+      "sca",
+      "xg_xa_p90"
+    ],
+    "preview": [
+      {
+        "player": "Jamal Musiala",
+        "team": "Germany",
+        "competition_key": "wc2022",
+        "sca_per90": 7.55,
+        "sca": 23.0,
+        "xg_xa_p90": 0.61
+      },
+      {
+        "player": "Christian Dannemann Eriksen",
+        "team": "Denmark",
+        "competition_key": "euro2024",
+        "sca_per90": 6.26,
+        "sca": 25.0,
+        "xg_xa_p90": 0.41
+      },
+      {
+        "player": "Vladimír Coufal",
+        "team": "Czech Republic",
+        "competition_key": "euro2024",
+        "sca_per90": 5.94,
+        "sca": 19.0,
+        "xg_xa_p90": 0.17
+      }
+    ]
+  },
+  "team_xg_difference_ranking": {
+    "rows": 56,
+    "columns": [
+      "team",
+      "competition_key",
+      "matches",
+      "xg_for_pm",
+      "xg_against_pm",
+      "xg_diff_pm"
+    ],
+    "preview": [
+      {
+        "team": "Portugal",
+        "competition_key": "euro2024",
+        "matches": 5,
+        "xg_for_pm": 1.84,
+        "xg_against_pm": 0.84,
+        "xg_diff_pm": 1.0
+      },
+      {
+        "team": "Germany",
+        "competition_key": "euro2024",
+        "matches": 5,
+        "xg_for_pm": 1.75,
+        "xg_against_pm": 0.84,
+        "xg_diff_pm": 0.91
+      },
+      {
+        "team": "Croatia",
+        "competition_key": "euro2024",
+        "matches": 3,
+        "xg_for_pm": 1.94,
+        "xg_against_pm": 1.29,
+        "xg_diff_pm": 0.65
+      }
+    ]
+  },
+  "best_pressing_teams_lowest_ppda": {
+    "rows": 10,
+    "columns": [
+      "team",
+      "competition_key",
+      "ppda",
+      "high_turnovers_pm",
+      "pressures_pm"
+    ],
+    "preview": [
+      {
+        "team": "Mexico",
+        "competition_key": "wc2022",
+        "ppda": 8.7,
+        "high_turnovers_pm": 14.3,
+        "pressures_pm": 127.3
+      },
+      {
+        "team": "Saudi Arabia",
+        "competition_key": "wc2022",
+        "ppda": 8.9,
+        "high_turnovers_pm": 20.3,
+        "pressures_pm": 131.0
+      },
+      {
+        "team": "Tunisia",
+        "competition_key": "wc2022",
+        "ppda": 11.6,
+        "high_turnovers_pm": 19.3,
+        "pressures_pm": 120.3
+      }
+    ]
+  },
+  "highest_high_turnovers": {
+    "rows": 10,
+    "columns": [
+      "team",
+      "competition_key",
+      "high_turnovers_pm",
+      "ppda"
+    ],
+    "preview": [
+      {
+        "team": "Iran",
+        "competition_key": "wc2022",
+        "high_turnovers_pm": 21.7,
+        "ppda": 12.9
+      },
+      {
+        "team": "Slovenia",
+        "competition_key": "euro2024",
+        "high_turnovers_pm": 20.3,
+        "ppda": 14.5
+      },
+      {
+        "team": "Saudi Arabia",
+        "competition_key": "wc2022",
+        "high_turnovers_pm": 20.3,
+        "ppda": 8.9
+      }
+    ]
+  },
+  "biggest_result_xg_mismatches": {
+    "rows": 10,
+    "columns": [
+      "competition",
+      "stage",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "home_xg",
+      "away_xg"
+    ],
+    "preview": [
+      {
+        "competition": "wc2022",
+        "stage": "Group Stage",
+        "home_team": "Argentina",
+        "away_team": "Saudi Arabia",
+        "home_score": 1,
+        "away_score": 2,
+        "home_xg": 2.49,
+        "away_xg": 0.15
+      },
+      {
+        "competition": "wc2022",
+        "stage": "Group Stage",
+        "home_team": "Cameroon",
+        "away_team": "Brazil",
+        "home_score": 1,
+        "away_score": 0,
+        "home_xg": 0.38,
+        "away_xg": 2.38
+      },
+      {
+        "competition": "wc2022",
+        "stage": "Group Stage",
+        "home_team": "Belgium",
+        "away_team": "Canada",
+        "home_score": 1,
+        "away_score": 0,
+        "home_xg": 0.67,
+        "away_xg": 2.55
+      }
+    ]
+  },
+  "finishing_by_body_part": {
+    "rows": 4,
+    "columns": [
+      "body_part",
+      "shots",
+      "goals",
+      "avg_xg",
+      "goal_rate",
+      "finish_minus_xg"
+    ],
+    "preview": [
+      {
+        "body_part": "Right Foot",
+        "shots": 1408,
+        "goals": 122.0,
+        "avg_xg": 0.0859,
+        "goal_rate": 0.0866,
+        "finish_minus_xg": 0.0008
+      },
+      {
+        "body_part": "Left Foot",
+        "shots": 826,
+        "goals": 78.0,
+        "avg_xg": 0.0866,
+        "goal_rate": 0.0944,
+        "finish_minus_xg": 0.0078
+      },
+      {
+        "body_part": "Head",
+        "shots": 480,
+        "goals": 46.0,
+        "avg_xg": 0.1033,
+        "goal_rate": 0.0958,
+        "finish_minus_xg": -0.0075
+      }
+    ]
+  },
+  "xg_by_play_pattern": {
+    "rows": 3,
+    "columns": [
+      "shot_type",
+      "shots",
+      "goals",
+      "avg_xg"
+    ],
+    "preview": [
+      {
+        "shot_type": "Open Play",
+        "shots": 2639,
+        "goals": 248.0,
+        "avg_xg": 0.0931
+      },
+      {
+        "shot_type": "Free Kick",
+        "shots": 89,
+        "goals": 2.0,
+        "avg_xg": 0.0413
+      },
+      {
+        "shot_type": "Corner",
+        "shots": 6,
+        "goals": 0.0,
+        "avg_xg": 0.0002
+      }
+    ]
+  },
+  "defenders_in_cone_vs_conversion": {
+    "rows": 7,
+    "columns": [
+      "defenders_in_cone",
+      "shots",
+      "goals",
+      "goal_rate",
+      "avg_xg"
+    ],
+    "preview": [
+      {
+        "defenders_in_cone": 0.0,
+        "shots": 1270,
+        "goals": 170.0,
+        "goal_rate": 0.1339,
+        "avg_xg": 0.1298
+      },
+      {
+        "defenders_in_cone": 1.0,
+        "shots": 942,
+        "goals": 61.0,
+        "goal_rate": 0.0648,
+        "avg_xg": 0.0628
+      },
+      {
+        "defenders_in_cone": 2.0,
+        "shots": 336,
+        "goals": 13.0,
+        "goal_rate": 0.0387,
+        "avg_xg": 0.0506
+      }
+    ]
+  },
+  "keeper_off_line_vs_conversion": {
+    "rows": 3,
+    "columns": [
+      "gk_off_line_band",
+      "shots",
+      "goal_rate",
+      "avg_xg"
+    ],
+    "preview": [
+      {
+        "gk_off_line_band": "<1.5 yd",
+        "shots": 867,
+        "goal_rate": 0.0842,
+        "avg_xg": 0.0905
+      },
+      {
+        "gk_off_line_band": "1.5-2.5 yd",
+        "shots": 951,
+        "goal_rate": 0.0789,
+        "avg_xg": 0.0733
+      },
+      {
+        "gk_off_line_band": ">=2.5 yd",
+        "shots": 916,
+        "goal_rate": 0.1114,
+        "avg_xg": 0.1104
+      }
+    ]
+  },
+  "team_pass_share_vs_xg_diff": {
+    "rows": 12,
+    "columns": [
+      "team",
+      "competition_key",
+      "pass_share",
+      "xg_diff_pm"
+    ],
+    "preview": [
+      {
+        "team": "Spain",
+        "competition_key": "wc2022",
+        "pass_share": 0.76,
+        "xg_diff_pm": 0.47
+      },
+      {
+        "team": "Portugal",
+        "competition_key": "euro2024",
+        "pass_share": 0.658,
+        "xg_diff_pm": 1.0
+      },
+      {
+        "team": "England",
+        "competition_key": "wc2022",
+        "pass_share": 0.633,
+        "xg_diff_pm": 0.95
+      }
+    ]
+  },
+  "player_minutes_workhorses": {
+    "rows": 15,
+    "columns": [
+      "player",
+      "team",
+      "competition_key",
+      "minutes",
+      "matches",
+      "xg_xa_p90"
+    ],
+    "preview": [
+      {
+        "player": "Lionel Andrés Messi Cuccittini",
+        "team": "Argentina",
+        "competition_key": "wc2022",
+        "minutes": 734.0,
+        "matches": 7,
+        "xg_xa_p90": 1.04
+      },
+      {
+        "player": "Nicolás Hernán Otamendi",
+        "team": "Argentina",
+        "competition_key": "wc2022",
+        "minutes": 734.0,
+        "matches": 7,
+        "xg_xa_p90": 0.05
+      },
+      {
+        "player": "Damián Emiliano Martínez",
+        "team": "Argentina",
+        "competition_key": "wc2022",
+        "minutes": 734.0,
+        "matches": 7,
+        "xg_xa_p90": 0.0
+      }
+    ]
+  }
+}

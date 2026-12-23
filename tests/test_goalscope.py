@@ -60,6 +60,7 @@ class DataInvariantTests(unittest.TestCase):
         cls.teams = pd.read_csv(PROCESSED / "team_stats.csv")
         cls.matches = pd.read_csv(PROCESSED / "matches.csv")
         cls.tm = pd.read_csv(PROCESSED / "team_match_stats.csv")
+        cls.pm = pd.read_csv(PROCESSED / "player_match_stats.csv")
         cls.model = json.loads((PROCESSED / "model_metrics.json").read_text(encoding="utf-8"))
 
     def test_shots_basic(self):
@@ -107,7 +108,7 @@ class DataInvariantTests(unittest.TestCase):
 
     def test_site_data_present(self):
         docs = ROOT / "docs" / "data"
-        for name in ["meta", "matches", "match_shots", "players", "player_shots", "teams", "model"]:
+        for name in ["meta", "matches", "match_shots", "players", "player_shots", "teams", "model", "briefs", "dq"]:
             path = docs / f"{name}.json"
             self.assertTrue(path.exists(), f"missing {path.name}")
             with open(path, "r", encoding="utf-8") as fh:
@@ -115,6 +116,37 @@ class DataInvariantTests(unittest.TestCase):
         meta = json.loads((docs / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["stats"]["matches"], 115)
         self.assertEqual(meta["stats"]["modelShots"], 2734)
+        briefs = json.loads((docs / "briefs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(briefs), 115)
+        dq = json.loads((docs / "dq.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(dq["checks"]), 12)
+        self.assertTrue(all(c["ok"] for c in dq["checks"]))
+        self.assertEqual(dq["sql"]["queryCount"], 15)
+
+    def test_player_match_reconciliation(self):
+        self.assertEqual(len(self.pm), 3584)
+        self.assertAlmostEqual(float(self.pm["xg"].sum()), float(self.players["xg"].sum()), places=2)
+        self.assertAlmostEqual(float(self.pm["xa"].sum()), float(self.players["xa"].sum()), places=2)
+        self.assertLess(abs(float(self.pm["minutes"].sum()) - float(self.players["minutes"].sum())), 1.0)
+        self.assertAlmostEqual(float(self.pm["xg"].sum()), float(self.shots["statsbomb_xg"].sum()), places=2)
+
+    def test_enrichment_shapes(self):
+        docs = ROOT / "docs" / "data"
+        players = json.loads((docs / "players.json").read_text(encoding="utf-8"))
+        messi = next(p for p in players if p["name"] == "Lionel Messi")
+        self.assertIsNotNone(messi["ciLow"])
+        self.assertLess(messi["ciLow"], messi["xGxA90"])
+        self.assertGreater(messi["ciHigh"], messi["xGxA90"])
+        self.assertEqual(len(messi["similar"]), 5)
+        self.assertNotIn("Lionel Messi", [s["name"] for s in messi["similar"]])
+        self.assertTrue(all(0 <= v <= 100 for v in messi["pct"].values() if v is not None))
+        self.assertEqual(messi["pct"]["xg_xa_p90"], 100.0)
+        teams = json.loads((docs / "teams.json").read_text(encoding="utf-8"))
+        spain = next(t for t in teams if t["team"] == "Spain" and t["comp"] == "euro2024")
+        self.assertLess(spain["ciLow"], spain["xGDiffPm"])
+        self.assertGreater(spain["ciHigh"], spain["xGDiffPm"])
+        checks = json.loads((ROOT / "reports" / "sql_checks.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(checks), 15)
 
 
 if __name__ == "__main__":

@@ -136,6 +136,7 @@ def build_datasets():
     high_turnover_poss = defaultdict(set)  # (match_id, team_id) -> set(possession)
     shot_rows = []
     match_rows = []
+    pm_dict = {}
     diagnostics = {"matches": 0, "events": 0, "freeze_shots": 0}
 
     for _, match in matches.iterrows():
@@ -186,6 +187,27 @@ def build_datasets():
                 }
             players[key]["minutes"] += minutes
             players[key]["matches"] += 1
+            pm_key = (mid, int(lineup_team_id), int(pid))
+            pm_rec = pm_dict.setdefault(
+                pm_key,
+                {
+                    "match_id": mid,
+                    "competition_key": comp_key,
+                    "team_id": int(lineup_team_id),
+                    "team": info["team"],
+                    "player_id": int(pid),
+                    "player": info["player"],
+                    "position_group": position_group(info["position"]),
+                    "minutes": 0.0,
+                    "goals": 0.0,
+                    "shots": 0.0,
+                    "xg": 0.0,
+                    "xa": 0.0,
+                    "key_passes": 0.0,
+                    "sca": 0.0,
+                },
+            )
+            pm_rec["minutes"] += minutes
 
         def pstat(team_id, player_id, name=None):
             key = (comp_key, int(team_id), int(player_id))
@@ -372,6 +394,11 @@ def build_datasets():
                 shooter["goals"] += is_goal
                 if not row["is_penalty"]:
                     shooter["npxg"] += xg
+                pm_shooter = pm_dict.get((mid, int(team_id), int(row["player_id"])))
+                if pm_shooter is not None:
+                    pm_shooter["shots"] += 1
+                    pm_shooter["xg"] += xg
+                    pm_shooter["goals"] += is_goal
 
                 assister = assist_map.get(e["id"])
                 if assister is not None:
@@ -381,6 +408,10 @@ def build_datasets():
                     astat["xa"] += xg
                     if is_goal:
                         astat["xa_goals"] += xg
+                    pm_assist = pm_dict.get((mid, int(assister["team"]["id"]), int(ap.get("id", 0))))
+                    if pm_assist is not None:
+                        pm_assist["key_passes"] += 1
+                        pm_assist["xa"] += xg
 
                 # Shot-creating actions: last two qualifying offensive actions in the same possession
                 poss_events = by_possession.get(e.get("possession"), [])
@@ -395,6 +426,9 @@ def build_datasets():
                         st["sca"] += 1
                         if is_goal:
                             st["gca"] += 1
+                        pm_sca = pm_dict.get((mid, int(pe["team"]["id"]), int(pid)))
+                        if pm_sca is not None:
+                            pm_sca["sca"] += 1
 
             if etype in {"Pass", "Carry", "Dribble", "Pressure", "Interception", "Ball Recovery", "Foul Won", "Duel"}:
                 p = e.get("player") or {}
@@ -617,6 +651,8 @@ def build_datasets():
     tm_df.to_csv(DATA_PROCESSED / "team_match_stats.csv", index=False, encoding="utf-8")
     match_df = pd.DataFrame(match_rows)
     match_df.to_csv(DATA_PROCESSED / "matches.csv", index=False, encoding="utf-8")
+    pm_df = pd.DataFrame(pm_dict.values()).sort_values(["competition_key", "match_id", "team_id", "player_id"]).reset_index(drop=True)
+    pm_df.to_csv(DATA_PROCESSED / "player_match_stats.csv", index=False, encoding="utf-8")
     diagnostics.update(
         {
             "shots": int(len(shots)),
@@ -628,6 +664,9 @@ def build_datasets():
                 k: round(float(v), 4) for k, v in shots.groupby("competition_key")["has_freeze"].mean().items()
             },
             "xg_total": round(float(shots["statsbomb_xg"].sum()), 2),
+            "player_match_rows": int(len(pm_df)),
+            "player_match_xg": round(float(pm_df["xg"].sum()), 2),
+            "player_match_xa": round(float(pm_df["xa"].sum()), 2),
         }
     )
     with open(DATA_PROCESSED / "build_diagnostics.json", "w", encoding="utf-8") as fh:

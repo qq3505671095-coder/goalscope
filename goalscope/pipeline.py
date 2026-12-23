@@ -23,6 +23,12 @@ def build_report_and_site():
     return _report()
 
 
+def run_sql():
+    from .enrich import run_sql as _sql
+
+    return _sql()
+
+
 def run_tests():
     suite = unittest.defaultTestLoader.discover("tests")
     result = unittest.TextTestRunner(verbosity=2).run(suite)

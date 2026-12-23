@@ -12,6 +12,9 @@ const state = {
   playerShots: {},
   teams: [],
   model: null,
+  briefs: {},
+  dq: null,
+  compareId: null,
   tab: "overview",
   matchComp: "euro2024",
   matchId: null,
@@ -50,6 +53,11 @@ const TABS = {
     kicker: "METHODOLOGY",
     title: "模型方法",
     hint: "自建 xG 的三档模型、360° 消融、外部验证与解释边界。",
+  },
+  data: {
+    kicker: "DATA & SQL",
+    title: "数据口径",
+    hint: "对账结果、指标定义与 15 条 DuckDB SQL 校验。",
   },
 };
 
@@ -259,6 +267,13 @@ function renderMatch() {
     <div class="match-notes">xG 与射门图使用 StatsBomb 口径（含点球）。高位夺回 = 在对手球门 40 码区域内夺回球权；低 xG 赢球不等于“运气好”，高 xG 也不等于应得胜利。</div>`;
   $("#matchRace").innerHTML = raceSVG(data);
   $("#raceSub").textContent = `全场累计 · 终值 ${num(data.hx, 2)} – ${num(data.ax, 2)}`;
+  const b = state.briefs ? state.briefs[String(state.matchId)] : null;
+  $("#matchBrief").innerHTML = b
+    ? `<div class="brief-head"><span class="brief-tag">${esc(b.tag)}</span><span class="small-note">自动简报 · 基于 xG 与事件统计</span><button class="btn ghost small no-print" data-print="match">打印 / 导出 PDF</button></div>
+       <h3>${esc(b.headline)}</h3><p class="brief-body">${esc(b.body)}</p>
+       <ul>${b.bullets.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+       <p class="small-note">${esc(b.note)}</p>`
+    : "";
 }
 function raceSVG(data) {
   const cum = data.cum;
@@ -377,17 +392,34 @@ function renderPlayerDetail() {
   const p = state.players.find((x) => x.id === state.playerId);
   const box = $("#playerDetail");
   if (!p) { box.innerHTML = `<div class="small-note">选择一名球员查看详情。</div>`; return; }
+  if (state.compareId === p.id) state.compareId = null;
+  const cmp = state.compareId ? state.players.find((x) => x.id === state.compareId && x.comp === p.comp) : null;
+  if (!cmp) state.compareId = null;
   const raw = state.playerShots[p.id] || [];
   const shots = raw.map((s) => ({ t: s[0], x: s[1], y: s[2], xg: s[3], goal: s[4] }));
+  const ci = p.ciLow != null ? `95% CI [${num(p.ciLow, 2)}, ${num(p.ciHigh, 2)}] · 按比赛 bootstrap 2,000 次` : "出场不足 270 分钟，未计算区间";
+  const pctLabels = [["xg_p90", "xG / 90"], ["xa_p90", "xA / 90"], ["xg_xa_p90", "xG+xA / 90"], ["sca_p90", "SCA / 90"], ["shots_p90", "射门 / 90"], ["xg_per_shot", "每射 xG"], ["progressive_passes_p90", "推进传球 / 90"], ["pressures_p90", "压迫 / 90"]];
+  const pctBars = p.pct ? pctLabels.filter(([k]) => p.pct[k] != null).map(([k, l]) => `<div class="pct-bar-row"><span class="lbl">${l}</span><div class="pct-track"><div class="pct-fill" style="width:${Math.max(2, p.pct[k])}%"></div></div><span class="val">${Math.round(p.pct[k])}</span></div>`).join("") : "";
+  const sims = (p.similar || []).map((s) => `<button class="sim-chip" data-similar="${esc(s.id)}">${esc(s.name)}<small>${num(s.similarity * 100, 0)}%</small></button>`).join("");
+  const candidates = state.players.filter((x) => x.comp === p.comp && (x.min || 0) >= 270 && x.id !== p.id).sort((a, b) => b.xGxA90 - a.xGxA90);
+  const options = candidates.map((x) => `<option value="${esc(x.id)}" ${x.id === state.compareId ? "selected" : ""}>${esc(x.name)} · ${esc(x.teamCn || x.team)}</option>`).join("");
+  const shots90 = (x) => (x.min ? (x.S / x.min) * 90 : null);
+  const cmpDefs = [["出场分钟", p.min, cmp?.min, 0, false], ["xG / 90", p.xG90, cmp?.xG90, 2], ["xA / 90", p.xA90, cmp?.xA90, 2], ["xG+xA / 90", p.xGxA90, cmp?.xGxA90, 2], ["SCA / 90", p.SCA90, cmp?.SCA90, 2], ["射门 / 90", shots90(p), cmp ? shots90(cmp) : null, 1], ["每射 xG", p.xGperS, cmp?.xGperS, 3], ["压迫 / 90", p.press90, cmp?.press90, 1], ["推进传球 / 90", p.progP90, cmp?.progP90, 1]];
+  const cmpRows = cmpDefs.map(([label, a, b, d, noWin]) => {
+    let wa = "", wb = "";
+    if (cmp && !noWin && a != null && b != null) { if (a > b + 1e-9) wa = "win"; else if (b > a + 1e-9) wb = "win"; }
+    return `<tr><td>${label}</td><td class="${wa}">${a == null ? "—" : num(a, d)}</td><td class="${wb}">${b == null ? "—" : num(b, d)}</td></tr>`;
+  }).join("");
   box.innerHTML = `
     <div class="pd-head">
       <h3>${esc(p.name)}</h3>
       <div class="pd-meta">${COMP_CN[p.comp]} · ${esc(p.teamCn || p.team)} ${p.team !== p.teamCn ? `<span style="opacity:.65">${esc(p.team)}</span>` : ""} · ${esc(p.pos || "")}${p.position ? `（${esc(p.position)}）` : ""}</div>
     </div>
+    <div class="detail-actions no-print"><button class="btn ghost small" data-print="player">打印 / 导出球探报告</button><span class="small-note">同位置百分位 · 相似球员 · 对比</span></div>
     <div class="metric-grid">
       <div class="metric"><div class="v">${num(p.xG90, 2)}</div><div class="k">xG / 90</div></div>
       <div class="metric"><div class="v">${num(p.xA90, 2)}</div><div class="k">xA / 90</div></div>
-      <div class="metric"><div class="v">${num(p.xGxA90, 2)}</div><div class="k">xG + xA / 90</div></div>
+      <div class="metric"><div class="v">${num(p.xGxA90, 2)}</div><div class="k">xG + xA / 90</div><div class="ci-note">${ci}</div></div>
       <div class="metric"><div class="v">${signed(p.GmxG, 2)}</div><div class="k">进球 − xG（${p.G} 球 / xG ${num(p.xG, 2)}）</div></div>
     </div>
     <div id="playerPitch">${shots.length ? pitchSVG(shots, { mode: "player", player: p.name }) : `<div class="small-note" style="padding:24px 0">本次赛事没有射门记录。</div>`}</div>
@@ -400,6 +432,19 @@ function renderPlayerDetail() {
       <div><span>推进传球 / 90</span><b>${num(p.progP90, 2)}</b></div>
       <div><span>压迫 / 90</span><b>${num(p.press90, 2)}</b></div>
       <div><span>xG + xA 总量</span><b>${num(p.xGxA, 2)}</b></div>
+    </div>
+    <div class="pct-section">
+      <div class="pct-title">同赛事同位置百分位（≥270 分钟球员池 · 越高越突出）</div>
+      <div class="pct-bars">${pctBars || '<div class="small-note">暂无百分位数据</div>'}</div>
+    </div>
+    <div class="pct-section">
+      <div class="pct-title">同赛事相似球员（风格余弦相似度 · 不是能力排名）</div>
+      <div class="similar-chips">${sims || '<span class="small-note">暂无相似球员（需≥270 分钟）</span>'}</div>
+    </div>
+    <div class="compare-box no-print">
+      <div class="pct-title">两球员对比</div>
+      <select id="compareSelect" aria-label="选择对比球员"><option value="">选择对比球员…</option>${options}</select>
+      ${cmp ? `<table class="compare-table"><thead><tr><th>指标</th><th>${esc(p.name)}</th><th>${esc(cmp.name)}</th></tr></thead><tbody>${cmpRows}</tbody></table>` : '<div class="small-note">选择一名同赛事球员查看并排对比（红色 = 该项更高）。</div>'}
     </div>
     <p class="small-note" style="margin:10px 0 0">xG、xA 为 StatsBomb 口径；点球计入个人 xG。圆越大 = 该次射门 xG 越高，实心 = 进球。</p>`;
 }
@@ -519,6 +564,7 @@ function renderTeams() {
       <span class="chip">进球−xG <b>${signed(selected.gmxg, 1)}</b></span>
       <span class="chip">传球成功率 <b>${num(selected.passPct, 1)}%</b></span>
     </div>
+    <p class="ci-note" style="margin:0 0 10px">xG 差/场 ${signed(selected["xGDiffPm"], 2)} · 按比赛 bootstrap 95% CI [${num(selected.ciLow, 2)}, ${num(selected.ciHigh, 2)}]（${selected.matches} 场；区间较宽，反映样本量有限）</p>
     <div class="radar-wrap">
       <div>${radarSVG(metrics)}</div>
       <div class="pct-list">
@@ -829,6 +875,56 @@ function renderHero() {
   $("#highlights").innerHTML = state.meta.insights.map((h) => `<article class="hl"><div class="kicker">${esc(h.kicker)}</div><div class="big">${esc(h.stat)}<small>${esc(h.unit)}</small></div><h3>${esc(h.title)}</h3><p>${esc(h.body)}</p></article>`).join("");
 }
 
+/* ---------- data quality & SQL ---------- */
+function renderData() {
+  const d = state.dq;
+  if (!d) return;
+  const okCount = d.checks.filter((c) => c.ok).length;
+  const checks = d.checks.map((c) => `<tr><td>${esc(c.item)}</td><td>${esc(c.value)}</td><td>${esc(c.expect)}</td><td class="${c.ok ? "ok" : "bad"}">${c.ok ? "PASS" : "FAIL"}</td></tr>`).join("");
+  const defs = d.metrics.map((m) => `<div class="metric-def"><b>${esc(m.name)}</b><span>${esc(m.definition)}</span></div>`).join("");
+  const tags = ((d.sql && d.sql.names) || []).map((n) => `<span class="sql-tag">${esc(n)}</span>`).join("");
+  $("#dataContent").innerHTML = `
+    <div class="dq-grid">
+      <div class="dq-card">
+        <h3>数据质量对账</h3>
+        <div class="dq-summary"><div class="dq-pill"><b>${okCount} / ${d.checks.length}</b><span>检查通过</span></div><div class="dq-pill"><b>115 场</b><span>比赛</span></div><div class="dq-pill"><b>2,769</b><span>射门</span></div><div class="dq-pill"><b>100%</b><span>非点球 360 帧覆盖</span></div></div>
+        <div class="table-wrap" style="max-height:none"><table class="dq-table"><thead><tr><th>检查项</th><th>当前值</th><th>期望 / 备注</th><th>结果</th></tr></thead><tbody>${checks}</tbody></table></div>
+        <p class="small-note" style="margin-top:8px">对账明细：<code>reports/data_quality.md</code>；所有检查在单元测试与 CI 中复跑。</p>
+      </div>
+      <div class="dq-card">
+        <h3>指标口径</h3>
+        ${defs}
+        <div class="pct-section">
+          <div class="pct-title">DuckDB SQL 校验 · ${(d.sql && d.sql.queryCount) || 0} 条业务查询</div>
+          <div class="sql-tags">${tags}</div>
+          <p class="small-note" style="margin-top:8px">分层：<code>sql/01_staging.sql → 02_marts.sql → 03_queries.sql</code>，覆盖球员榜、xG 超额/低迷、球队 xG 差、结果与 xG 背离、部位/进攻来源、360 防守者与转化率等。</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- print / export ---------- */
+function printHTML(inner, title) {
+  const holder = document.createElement("div");
+  const today = new Date().toISOString().slice(0, 10);
+  holder.innerHTML = `<div class="print-head"><div class="print-brand">GoalScope · 球门视角</div><div class="print-sub">${esc(title)} · 数据：StatsBomb Open Data · ${today}</div></div>${inner}<div class="print-foot">GoalScope 自动生成 · 供复盘与球探讨论参考；完整方法、口径与置信区间见在线看板 https://qq3505671095-coder.github.io/goalscope/</div>`;
+  holder.querySelectorAll(".no-print, .compare-box").forEach((el) => el.remove());
+  document.getElementById("printArea").innerHTML = holder.innerHTML;
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(() => document.body.classList.remove("printing"), 800);
+}
+function printCurrent(kind) {
+  if (kind === "match") {
+    const brief = document.getElementById("matchBrief").innerHTML;
+    const score = document.getElementById("matchScore").innerHTML;
+    printHTML(`<div class="card">${brief}</div><div class="card">${score}</div>`, "比赛简报");
+  } else if (kind === "player") {
+    const detail = document.getElementById("playerDetail").innerHTML;
+    printHTML(detail, "球员球探报告");
+  }
+}
+
 function attachEvents() {
   $$("[data-tab]").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
   $$("[data-goto]").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.goto)));
@@ -854,13 +950,24 @@ function attachEvents() {
     const el = ev.target.closest("[data-team]");
     if (el) { state.team = el.getAttribute("data-team"); renderTeams(); }
   });
+  $("#playerDetail").addEventListener("click", (ev) => {
+    const chip = ev.target.closest("[data-similar]");
+    if (chip) { state.playerId = chip.dataset.similar; state.compareId = null; renderPlayerList(); }
+  });
+  $("#playerDetail").addEventListener("change", (ev) => {
+    if (ev.target.id === "compareSelect") { state.compareId = ev.target.value || null; renderPlayerDetail(); }
+  });
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-print]");
+    if (btn) { ev.preventDefault(); printCurrent(btn.dataset.print); }
+  });
 }
 
 async function loadData() {
-  const files = ["meta", "matches", "match_shots", "players", "player_shots", "teams", "model"];
+  const files = ["meta", "matches", "match_shots", "players", "player_shots", "teams", "model", "briefs", "dq"];
   const results = await Promise.all(files.map((f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); })));
-  const [meta, matches, matchShots, players, playerShots, teams, model] = results;
-  Object.assign(state, { meta, matches, matchShots, players, playerShots, teams, model });
+  const [meta, matches, matchShots, players, playerShots, teams, model, briefs, dq] = results;
+  Object.assign(state, { meta, matches, matchShots, players, playerShots, teams, model, briefs, dq });
 }
 
 async function init() {
@@ -892,6 +999,7 @@ async function init() {
   renderTeamControls();
   renderTeams();
   renderModel();
+  renderData();
   attachEvents();
   const hash = location.hash.replace("#", "");
   if (TABS[hash] && hash !== "overview") switchTab(hash, false);
