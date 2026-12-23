@@ -17,6 +17,7 @@
 - 测试：13 个测试全过（含逐场对账、briefs/dq 契约、相似球员与 CI、决策首屏契约）；GitHub Actions 增加 `python -m goalscope sql`。
 - 文档：README 改为“是什么/不是什么、证据、复现、边界”；`DECISION_BRIEF.md` 汇总可做与不可做的判断；术语见 `GLOSSARY.md`，按比赛重采样的取舍见 `docs/adr/0001-match-cluster-uncertainty.md`。
 - 求职材料：简历 3 条、演示稿与 10 问已移到本地 `CAREER_PREP.md`（已 gitignore），不再放入公开 README 或提交。
+- 2026-12-23 工作区视觉/交互：默认进入 `#matches` 比赛复盘，首屏可见赛事/比赛切换、自动简报与射门图；桌面改为应用顶栏 + 侧边 Explorer + 分析上下文，移动端改为横向视图导航；加入 `Ctrl/Cmd+K` 快速跳转和独立 `workbench.css` / `workbench.js`。数据 JSON、模型结果、旧 URL 与字段不变；`brief.css` 保留但不再加载。
 
 ## 关键结果（不要改动口径）
 

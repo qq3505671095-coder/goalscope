@@ -7,9 +7,9 @@
   <meta name="description" content="GoalScope：用 2,734 次非点球射门检验 360° 防守站位对 xG 的增量，并展示证据强度与适用边界。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d4632'/%3E%3Ccircle cx='40' cy='32' r='13' fill='none' stroke='%23f6f3ea' stroke-width='3'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%23e25f2d'/%3E%3Cpath d='M8 32h16' stroke='%23f6f3ea' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/brief.css">
+  <link rel="stylesheet" href="assets/workbench.css">
 </head>
-<body id="top">
+<body id="top" data-app="goalscope">
   <header class="topbar">
     <div class="topbar-inner wrap">
       <a class="brand" href="#top" aria-label="GoalScope 首页">
@@ -22,25 +22,46 @@
         <span class="brand-name">GoalScope</span>
         <span class="brand-sub">球门视角</span>
       </a>
-      <nav class="nav" aria-label="主导航">
-        <button data-tab="overview" class="active">总览</button>
-        <button data-tab="matches">比赛复盘</button>
+      <div class="topbar-context"><span>Workspaces</span><span>/</span><b>GoalScope</b></div>
+      <div class="topbar-actions">
+        <button class="cmd-trigger" type="button" aria-label="快速跳转到分析视图"><span>快速跳转</span><kbd>Ctrl K</kbd></button>
+        <a class="gh" href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wb-shell">
+    <aside class="wb-sidebar" aria-label="分析工作区">
+      <p class="side-label">Explorer</p>
+      <nav class="nav side-nav" aria-label="主导航">
+        <button data-tab="overview">总览</button>
+        <button data-tab="matches" class="active">比赛复盘</button>
         <button data-tab="players">球员球探</button>
         <button data-tab="teams">球队风格</button>
         <button data-tab="model">模型方法</button>
         <button data-tab="data">数据口径</button>
       </nav>
-      <a class="gh" href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
-  </header>
-
+      <div class="side-context">
+        <h4>分析上下文</h4>
+        <dl>
+          <div><dt>数据集</dt><dd>StatsBomb Open</dd></div>
+          <div><dt>比赛</dt><dd>115 场</dd></div>
+          <div><dt>射门</dt><dd>2,734 次</dd></div>
+          <div><dt>覆盖</dt><dd>2022 · 2024</dd></div>
+        </dl>
+      </div>
+      <div class="side-bottom">
+        <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
+        <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/README.md" target="_blank" rel="noopener">方法与复现说明 ↗</a>
+      </div>
+    </aside>
   <main>
     <section class="decision-shell">
       <div class="wrap decision">
         <div class="decision-main">
           <p class="decision-code">CASE 03 / FOOTBALL DATA</p>
           <p class="decision-source">StatsBomb Open Data · 欧洲杯 2024 + 世界杯 2022 · 115 场比赛</p>
-          <h1>360° 防守站位，<br>究竟多解释了多少？</h1>
+          <h1>360° 防守站位，究竟多解释了多少？</h1>
           <p class="decision-answer"><span class="answer-label">结论</span>在射门距离、角度与情境之上，360° 防守站位改善了 log loss：<strong>Δ −0.0062，按比赛 bootstrap 95% CI 为 [−0.0115, −0.0015]</strong>。但 Brier 改善的区间跨过 0，证据并不一致。它可以补充 xG 与球探判断，不适合被包装成“看站位就能定论”的指标。</p>
           <div class="decision-actions">
             <button class="btn primary" data-goto="matches">查看比赛证据</button>
@@ -177,12 +198,12 @@
         <div class="pane-hint" id="paneHint">从数据到模型，再到可以点开的比赛、球员和球队。</div>
       </div>
 
-      <div class="pane active" id="pane-overview">
+      <div class="pane" id="pane-overview">
         <div class="overview-grid" id="overviewGrid"></div>
         <div class="overview-lists" id="overviewLists"></div>
       </div>
 
-      <div class="pane" id="pane-matches">
+      <div class="pane active" id="pane-matches">
         <div class="controls">
           <label class="control">赛事
             <select id="matchComp"></select>
@@ -288,6 +309,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <footer>
     <div class="foot wrap">
@@ -309,5 +331,6 @@
   <div id="tooltip" class="tooltip" aria-hidden="true"></div>
   <div id="printArea"></div>
   <script src="assets/app.js"></script>
+  <script src="assets/workbench.js"></script>
 </body>
 </html>

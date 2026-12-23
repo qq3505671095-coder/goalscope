@@ -125,10 +125,12 @@ class DataInvariantTests(unittest.TestCase):
 
     def test_decision_first_dashboard_contract(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-        css = (ROOT / "docs" / "assets" / "brief.css").read_text(encoding="utf-8")
+        css = (ROOT / "docs" / "assets" / "workbench.css").read_text(encoding="utf-8")
         self.assertIn('class="decision-shell"', html)
         self.assertIn("Brier 改善的区间跨过 0", html)
-        self.assertIn("assets/brief.css", html)
+        self.assertIn("assets/workbench.css", html)
+        self.assertIn("assets/workbench.js", html)
+        self.assertIn('class="wb-sidebar"', html)
         self.assertIn(".hero, .stats, .highlights { display: none !important; }", css)
         self.assertTrue((ROOT / "DECISION_BRIEF.md").exists())
         self.assertTrue((ROOT / "GLOSSARY.md").exists())

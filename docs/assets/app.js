@@ -1002,7 +1002,9 @@ async function init() {
   renderData();
   attachEvents();
   const hash = location.hash.replace("#", "");
-  if (TABS[hash] && hash !== "overview") switchTab(hash, false);
+  const defaultTab = "matches";
+  if (TABS[hash]) switchTab(hash, false);
+  else switchTab(defaultTab, false);
 }
 
 init();
