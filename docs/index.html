@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GoalScope · 球门视角 — 把一次射门拆成 360 度</title>
-  <meta name="description" content="GoalScope：基于 StatsBomb Open Data 的足球 xG 与球探分析项目。欧洲杯 2024 × 世界杯 2022，115 场比赛、42 万条事件、自建 xG 与 360° 防守站位消融。">
+  <title>GoalScope · 足球机会质量与 360° 防守分析</title>
+  <meta name="description" content="GoalScope：用 2,734 次非点球射门检验 360° 防守站位对 xG 的增量，并展示证据强度与适用边界。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d4632'/%3E%3Ccircle cx='40' cy='32' r='13' fill='none' stroke='%23f6f3ea' stroke-width='3'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%23e25f2d'/%3E%3Cpath d='M8 32h16' stroke='%23f6f3ea' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/brief.css">
 </head>
 <body id="top">
   <header class="topbar">
@@ -34,6 +35,34 @@
   </header>
 
   <main>
+    <section class="decision-shell">
+      <div class="wrap decision">
+        <div class="decision-main">
+          <p class="decision-code">CASE 03 / FOOTBALL DATA</p>
+          <p class="decision-source">StatsBomb Open Data · 欧洲杯 2024 + 世界杯 2022 · 115 场比赛</p>
+          <h1>360° 防守站位，<br>究竟多解释了多少？</h1>
+          <p class="decision-answer"><span class="answer-label">结论</span>在射门距离、角度与情境之上，360° 防守站位改善了 log loss：<strong>Δ −0.0062，按比赛 bootstrap 95% CI 为 [−0.0115, −0.0015]</strong>。但 Brier 改善的区间跨过 0，证据并不一致。它可以补充 xG 与球探判断，不适合被包装成“看站位就能定论”的指标。</p>
+          <div class="decision-actions">
+            <button class="btn primary" data-goto="matches">查看比赛证据</button>
+            <button class="btn" data-goto="model">查看模型与区间</button>
+            <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
+          </div>
+        </div>
+        <aside class="decision-board">
+          <div class="board-status"><span>证据判断</span><span class="evidence-badge">中等：指标证据不一致</span></div>
+          <dl>
+            <div><dt>可以怎么用</dt><dd>把站位特征作为模型补充，并在球探结论中同时展示区间与样本量。</dd></div>
+            <div><dt>不能怎么用</dt><dd>不能据单次射门的防守站位下因果结论，也不能据此给球员做确定排名。</dd></div>
+            <div><dt>下一步验证</dt><dd>跨赛事、跨赛季检查校准和区间稳定性，优先关注 Brier 证据为何不一致。</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <div class="wrap decision-metrics" aria-label="核心证据">
+        <div class="decision-metric"><b>2,734</b><small>非点球射门，全部带 360° 定格帧</small></div>
+        <div class="decision-metric"><b>−0.0062</b><small>加入 360° 后 log loss 差值，95% CI [−0.0115, −0.0015]</small></div>
+        <div class="decision-metric"><b>Brier CI 跨 0</b><small>0.0737 → 0.0725，改善方向一致但证据较弱</small></div>
+      </div>
+    </section>
     <section class="hero wrap">
       <div class="hero-copy">
         <div class="eyebrow">StatsBomb Open Data · 欧洲杯 2024 × 世界杯 2022</div>

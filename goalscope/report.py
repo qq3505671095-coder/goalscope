@@ -593,14 +593,23 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     # README (kept in sync with numbers)
     best_p = players[players["minutes"] >= 270].sort_values("xg_xa_p90", ascending=False).iloc[0]
     readme = []
-    readme.append("# GoalScope · 球门视角\n")
-    readme.append("> 把一次射门，拆成 360 度。基于 StatsBomb Open Data 的足球 xG / 球探分析项目。\n")
-    readme.append("- 在线看板：https://qq3505671095-coder.github.io/goalscope/\n- 代码仓库：https://github.com/qq3505671095-coder/goalscope\n")
-    readme.append("## 这是什么\n")
+    readme.append("# GoalScope · 足球机会质量与 360° 防守分析\n")
+    readme.append("> 在距离、角度与射门情境之外，360° 防守站位究竟多解释了多少？这是一个基于公开数据的可复现预测研究，不是球员能力排行榜。\n")
     readme.append(
-        "欧洲杯 2024 + 世界杯 2022，共 115 场比赛、422,561 条事件、2,769 次射门。"
+        "- 在线看板：https://qq3505671095-coder.github.io/goalscope/\n"
+        "- 一页决策简报：https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md\n"
+        "- 代码仓库：https://github.com/qq3505671095-coder/goalscope\n"
+    )
+    readme.append("## 是什么 / 不是什么\n")
+    readme.append(
+        "**这是**一个检验 360° 防守站位是否改善 xG 预测的研究案例，附带比赛复盘与不确定的球探视图。"
+        "**这不是**通用足球驾驶舱、球员确定排名或“防守站位导致进球概率变化”的因果实验。\n"
+    )
+    readme.append("## 研究范围与证据状态\n")
+    readme.append(
+        "证据范围：欧洲杯 2024 + 世界杯 2022，共 115 场比赛、422,561 条事件、2,769 次射门。"
         "项目从原始事件流重建比赛/球员/球队数据集，自建透明 xG 模型，并用 StatsBomb 360° 定格帧研究"
-        "“射门锥内防守者、最近防守人、门将站位”到底能带来多少增量；最后做成一个可交互的静态看板与中文分析报告。\n"
+        "“射门锥内防守者、最近防守人、门将站位”到底能带来多少增量。核心判断是：log loss 改善得到区间支持，Brier 改善的区间跨 0，证据并不一致。\n"
     )
     readme.append("## 核心结果\n")
     readme.append(f"- **样本**：115 场（欧洲杯 51 + 世界杯 64）、422,561 条事件、2,769 次射门、{meta['stats']['players']:,} 名有出场时间球员；2,734 次非点球射门全部带 360° 定格帧。\n")
@@ -608,7 +617,7 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     readme.append(f"- **360° 增量**：相对情境模型 log loss Δ {d360['delta']:.4f}，按比赛配对 bootstrap 95% CI [{d360['ci_low']:.4f}, {d360['ci_high']:.4f}]；Brier {cv['context']['brier']:.4f} → {cv['full_360']['brier']:.4f}（CI 跨 0，证据较弱）。\n")
     readme.append(f"- **与 StatsBomb xG 的差距**：自建最佳 {cv['full_360']['log_loss']:.4f} vs StatsBomb {sb['log_loss']:.4f}（参考基准，非同类交叉验证）；外部跨赛事验证方向一致（见报告）。\n")
     readme.append(f"- **球员/球队洞察**：{short_name(best_p['player'])} 每 90 分钟 xG+xA {best_p['xg_xa_p90']:.2f}（≥270 分钟）居首；欧洲杯 xG 差第一是葡萄牙（+{euro_top['xg_diff_pm']:.2f}/场），冠军西班牙 +{euro[euro['team'] == 'Spain']['xg_diff_pm'].iloc[0]:.2f}/场。\n")
-    readme.append("## 看板功能\n")
+    readme.append("## 交互证据页面\n")
     readme.append(
         "- **比赛复盘**：射门图（圆大小 = xG、实心 = 进球）、累计 xG 曲线、射门/大机会/传球数据对比。\n"
         "- **自动比赛简报**：每场自动生成中文述评（结果 vs xG、大机会、最高质量射门、xG+xA 最高球员），支持浏览器打印/导出 PDF。\n"
@@ -648,18 +657,19 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         "- 终结超额（进球−xG）在少量射门上噪声很大，只作线索。\n"
         "- 数据版权归 StatsBomb 所有，本项目仅用于非商业研究/作品展示；再次分发或商用前请阅读其开放数据条款。\n"
     )
-    readme.append("## 简历写法（3 条）\n")
-    readme.append(
+    career = ["# GoalScope 面试准备材料\n", "> 本地材料，不进入公开仓库。\n"]
+    career.append("## 简历写法（3 条）\n")
+    career.append(
         f"- 基于 StatsBomb 115 场欧洲杯/世界杯事件流（42.3 万条事件、2,769 次射门）搭建可复现分析管线：Python 清洗、SQLite/DuckDB 指标层、15 条 SQL 校验与数据质量对账，产出在线交互看板与中文报告。\n"
         f"- 自建透明 xG 模型：距离/角度 → 射门情境 → 360° 防守站位三档递进；按比赛分组 5 折交叉验证下 log loss {cv['base']['log_loss']:.3f} → {cv['context']['log_loss']:.3f} → **{cv['full_360']['log_loss']:.3f}**，AUC {cv['base']['auc']:.3f} → **{cv['full_360']['auc']:.3f}**；360° 增量经按比赛配对 bootstrap（2,000 次）检验。\n"
         f"- 把模型/指标产品化：输出 115 场自动比赛简报、球员同位置百分位 + 相似球员 + bootstrap 置信区间 + 两球员对比，支持打印/导出 PDF；识别出 {short_name(best_p['player'])} 等机会创造者与欧洲杯冠军西班牙的 xG 特征。\n"
     )
-    readme.append("## 60–90 秒演示稿\n")
-    readme.append(
+    career.append("\n## 60–90 秒演示稿\n")
+    career.append(
         "“GoalScope 用 StatsBomb 的 115 场欧洲杯和世界杯数据做足球数据分析。我先从 42 万条事件流重建射门、球员和球队数据集，做了一个透明的 xG 模型：只用距离和角度 log loss 是 0.279，加入射门情境后降到 0.266，再加入 360° 的防守者位置、最近防守人和门将站位降到 0.260，AUC 从 0.729 升到 0.788；这个增量我用按比赛的 bootstrap 检验过，Brier 的证据则弱一些。"
         "产品侧有比赛复盘、球员球探和球队风格三个视角：比赛页能看射门图和累计 xG 曲线，球员页有同位置百分位、相似球员、对比和置信区间，还能一键生成可打印的简报。全部数据和 SQL 口径都在报告里写清楚，我也明确标注了 StatsBomb 专有 xG 作为参考基准，不声称超过它。”\n"
     )
-    readme.append("## 面试高频 10 问\n")
+    career.append("\n## 面试高频 10 问\n")
     qa = [
         ("为什么用 xG，而不是只看进球/射门？", "进球受门将发挥和随机性影响大；xG 用射门位置、方式、防守站位等估计机会平均质量，更适合评价机会创造与过程。"),
         ("xG 模型的三档特征分别是什么？", "距离+角度（样条）；部位/技术/射门类型/进攻来源 + 一脚触球/受迫/折射/单刀；再加 360° 的射门锥内防守者、最近防守者距离、5 码内防守者、门将离球门中心与离门线距离。"),
@@ -673,11 +683,12 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         ("数据和代码有什么局限？", "只覆盖两届国家队大赛；360 帧只包含镜头可见球员；分钟按事件时间戳含补时；PPDA 不含压迫事件；StatsBomb xG 仅作标尺；全部数据仅非商业展示。"),
     ]
     for i, (question, answer) in enumerate(qa, 1):
-        readme.append(f"{i}. **{question}** {answer}")
+        career.append(f"{i}. **{question}** {answer}")
+    (ROOT / "CAREER_PREP.md").write_text("\n".join(career), encoding="utf-8")
     readme.append("\n## 作品集导航\n")
-    readme.append("- [GamePulse · 游戏热度与版本动态雷达](https://github.com/qq3505671095-coder/gamepulse)")
-    readme.append("- [ShopOps · 电商经营与履约运营驾驶舱](https://github.com/qq3505671095-coder/shopops)")
-    readme.append("- [IncrementLab · 增量营销与预算分配实验室](https://github.com/qq3505671095-coder/incrementlab)")
+    readme.append("- [GamePulse · Steam 公开信号监测](https://github.com/qq3505671095-coder/gamepulse)")
+    readme.append("- [ShopOps · 电商履约与订单风险分析](https://github.com/qq3505671095-coder/shopops)")
+    readme.append("- [IncrementLab · 增量营销与预算策略评估](https://github.com/qq3505671095-coder/incrementlab)")
     readme.append("- [作品集入口页](https://qq3505671095-coder.github.io/portfolio/)\n")
     readme.append("---\n作者：林存哲 · 上海对外经贸大学 · 2026\n")
     (ROOT / "README.md").write_text("\n".join(readme), encoding="utf-8")

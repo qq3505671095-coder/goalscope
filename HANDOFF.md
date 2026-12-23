@@ -14,8 +14,9 @@
 - 自动比赛简报：115 场中文述评（结果 vs xG、大机会、最高质量射门、xG+xA 最高球员），看板支持打印/导出 PDF。
 - 球员球探升级：同赛事同位置百分位、同赛事相似球员（9 项每 90 指标余弦相似度）、两球员对比、按比赛 bootstrap 2,000 次的 xG+xA/90 95% CI；球队 xG 差/场也有 CI。
 - 数据工程：`player_match_stats.csv` 逐场对账（xG/xA/分钟）；DuckDB `sql/` 分层 + 15 条查询（`reports/sql_checks.json`）；`reports/data_quality.md` 12 项对账全部 PASS；看板新增“数据口径”页。
-- 测试：12 个测试全过（含逐场对账、briefs/dq 契约、相似球员与 CI）；GitHub Actions 增加 `python -m goalscope sql`。
-- 文档：README 重写（简历 3 条、60–90 秒演示稿、10 个面试问答、四项目导航）；报告 `reports/analysis_report.md`。
+- 测试：13 个测试全过（含逐场对账、briefs/dq 契约、相似球员与 CI、决策首屏契约）；GitHub Actions 增加 `python -m goalscope sql`。
+- 文档：README 改为“是什么/不是什么、证据、复现、边界”；`DECISION_BRIEF.md` 汇总可做与不可做的判断；术语见 `GLOSSARY.md`，按比赛重采样的取舍见 `docs/adr/0001-match-cluster-uncertainty.md`。
+- 求职材料：简历 3 条、演示稿与 10 问已移到本地 `CAREER_PREP.md`（已 gitignore），不再放入公开 README 或提交。
 
 ## 关键结果（不要改动口径）
 

@@ -7,4 +7,5 @@ __pycache__/
 .DS_Store
 data/processed/*.duckdb
 *.log
+CAREER_PREP.md
 
