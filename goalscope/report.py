@@ -597,12 +597,11 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     readme.append("> 在距离、角度与射门情境之外，360° 防守站位究竟多解释了多少？这是一个基于公开数据的可复现预测研究，不是球员能力排行榜。\n")
     readme.append(
         "- 在线看板：https://qq3505671095-coder.github.io/goalscope/\n"
-        "- 一页决策简报：https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md\n"
         "- 代码仓库：https://github.com/qq3505671095-coder/goalscope\n"
     )
     readme.append("## 是什么 / 不是什么\n")
     readme.append(
-        "**这是**一个检验 360° 防守站位是否改善 xG 预测的研究案例，附带比赛复盘与不确定的球探视图。"
+        "**这是**一个检验 360° 防守站位是否改善 xG 预测的研究项目，附带比赛复盘与不确定的球探视图。"
         "**这不是**通用足球驾驶舱、球员确定排名或“防守站位导致进球概率变化”的因果实验。\n"
     )
     readme.append("## 研究范围与证据状态\n")
@@ -685,11 +684,6 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     for i, (question, answer) in enumerate(qa, 1):
         career.append(f"{i}. **{question}** {answer}")
     (ROOT / "CAREER_PREP.md").write_text("\n".join(career), encoding="utf-8")
-    readme.append("\n## 作品集导航\n")
-    readme.append("- [GamePulse · Steam 公开信号监测](https://github.com/qq3505671095-coder/gamepulse)")
-    readme.append("- [ShopOps · 电商履约与订单风险分析](https://github.com/qq3505671095-coder/shopops)")
-    readme.append("- [IncrementLab · 增量营销与预算策略评估](https://github.com/qq3505671095-coder/incrementlab)")
-    readme.append("- [作品集入口页](https://qq3505671095-coder.github.io/portfolio/)\n")
     readme.append("---\n作者：林存哲 · 上海对外经贸大学 · 2026\n")
     (ROOT / "README.md").write_text("\n".join(readme), encoding="utf-8")
 
@@ -701,6 +695,8 @@ def meta_short(key):
 def build_report_and_site():
     matches, shots, players, teams, tm, pm, diagnostics, metrics, effects = _load()
     meta, insights = _write_site_data(matches, shots, players, teams, tm, pm, diagnostics, metrics, effects)
+    from .search_index import write_search_index
+    write_search_index(DOCS / "data")
     _write_report(meta, insights, matches, players, teams, metrics, effects)
     sizes = {p.name: round(p.stat().st_size / 1024, 1) for p in sorted((DOCS / "data").glob("*.json"))}
     print("site data (KB):", json.dumps(sizes, ensure_ascii=False))

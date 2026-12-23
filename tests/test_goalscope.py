@@ -135,6 +135,10 @@ class DataInvariantTests(unittest.TestCase):
         search = json.loads((ROOT / "docs" / "data" / "search-index.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(search["total"], 1300)
         self.assertIn("goalscope:player:euro2024:8966", {row["id"] for row in search["records"]})
+        from goalscope.search_index import build_records
+        self.assertEqual(len(build_records(ROOT / "docs" / "data")), search["total"])
+        self.assertNotIn("DECISION_BRIEF.md", html)
+        self.assertNotIn("portfolio.github.io", html)
         self.assertTrue((ROOT / "DECISION_BRIEF.md").exists())
         self.assertTrue((ROOT / "GLOSSARY.md").exists())
 

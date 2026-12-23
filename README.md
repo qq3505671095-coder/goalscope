@@ -3,12 +3,11 @@
 > 在距离、角度与射门情境之外，360° 防守站位究竟多解释了多少？这是一个基于公开数据的可复现预测研究，不是球员能力排行榜。
 
 - 在线看板：https://qq3505671095-coder.github.io/goalscope/
-- 一页决策简报：https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md
 - 代码仓库：https://github.com/qq3505671095-coder/goalscope
 
 ## 是什么 / 不是什么
 
-**这是**一个检验 360° 防守站位是否改善 xG 预测的研究案例，附带比赛复盘与不确定的球探视图。**这不是**通用足球驾驶舱、球员确定排名或“防守站位导致进球概率变化”的因果实验。
+**这是**一个检验 360° 防守站位是否改善 xG 预测的研究项目，附带比赛复盘与不确定的球探视图。**这不是**通用足球驾驶舱、球员确定排名或“防守站位导致进球概率变化”的因果实验。
 
 ## 研究范围与证据状态
 
@@ -81,14 +80,6 @@ goalscope/
 - xG 与 360 变量是条件相关而非因果；射门锥内防守者、门将站位与射门结果在同时点测量；360 定格帧只包含镜头可见范围内的球员。
 - 终结超额（进球−xG）在少量射门上噪声很大，只作线索。
 - 数据版权归 StatsBomb 所有，本项目仅用于非商业研究/作品展示；再次分发或商用前请阅读其开放数据条款。
-
-
-## 作品集导航
-
-- [GamePulse · Steam 公开信号监测](https://github.com/qq3505671095-coder/gamepulse)
-- [ShopOps · 电商履约与订单风险分析](https://github.com/qq3505671095-coder/shopops)
-- [IncrementLab · 增量营销与预算策略评估](https://github.com/qq3505671095-coder/incrementlab)
-- [作品集入口页](https://qq3505671095-coder.github.io/portfolio/)
 
 ---
 作者：林存哲 · 上海对外经贸大学 · 2026

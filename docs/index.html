@@ -22,7 +22,7 @@
         <span class="brand-name">GoalScope</span>
         <span class="brand-sub">球门视角</span>
       </a>
-      <div class="topbar-context"><span>Workspaces</span><span>/</span><b>GoalScope</b></div>
+      <div class="topbar-context"><span>Project</span><span>/</span><b>GoalScope</b></div>
       <div class="topbar-actions">
         <button class="cmd-trigger" type="button" aria-label="搜索项目中的真实数据"><span>搜索数据</span><kbd>Ctrl K</kbd></button>
         <a class="gh" href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">GitHub ↗</a>
@@ -51,7 +51,6 @@
         </dl>
       </div>
       <div class="side-bottom">
-        <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
         <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/README.md" target="_blank" rel="noopener">方法与复现说明 ↗</a>
       </div>
     </aside>
@@ -59,22 +58,21 @@
     <section class="decision-shell">
       <div class="wrap decision">
         <div class="decision-main">
-          <p class="decision-code">CASE 03 / FOOTBALL DATA</p>
+          <p class="decision-code">FOOTBALL / SHOT QUALITY</p>
           <p class="decision-source">StatsBomb Open Data · 欧洲杯 2024 + 世界杯 2022 · 115 场比赛</p>
           <h1>360° 防守站位，究竟多解释了多少？</h1>
           <p class="decision-answer"><span class="answer-label">结论</span>在射门距离、角度与情境之上，360° 防守站位改善了 log loss：<strong>Δ −0.0062，按比赛 bootstrap 95% CI 为 [−0.0115, −0.0015]</strong>。但 Brier 改善的区间跨过 0，证据并不一致。它可以补充 xG 与球探判断，不适合被包装成“看站位就能定论”的指标。</p>
           <div class="decision-actions">
             <button class="btn primary" data-goto="matches">查看比赛证据</button>
             <button class="btn" data-goto="model">查看模型与区间</button>
-            <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
           </div>
         </div>
         <aside class="decision-board">
-          <div class="board-status"><span>证据判断</span><span class="evidence-badge">中等：指标证据不一致</span></div>
+          <div class="board-status"><span>模型状态</span><span class="evidence-badge">指标证据不一致</span></div>
           <dl>
-            <div><dt>可以怎么用</dt><dd>把站位特征作为模型补充，并在球探结论中同时展示区间与样本量。</dd></div>
-            <div><dt>不能怎么用</dt><dd>不能据单次射门的防守站位下因果结论，也不能据此给球员做确定排名。</dd></div>
-            <div><dt>下一步验证</dt><dd>跨赛事、跨赛季检查校准和区间稳定性，优先关注 Brier 证据为何不一致。</dd></div>
+            <div><dt>适用场景</dt><dd>把站位特征作为模型补充，并在球探结论中同时展示区间与样本量。</dd></div>
+            <div><dt>使用限制</dt><dd>不能据单次射门的防守站位下因果结论，也不能据此给球员做确定排名。</dd></div>
+            <div><dt>待验证</dt><dd>跨赛事、跨赛季检查校准和区间稳定性，优先关注 Brier 证据为何不一致。</dd></div>
           </dl>
         </aside>
       </div>
@@ -189,6 +187,7 @@
     <section class="stats wrap" id="statStrip" aria-label="项目数据"></section>
     <section class="highlights wrap" id="highlights" aria-label="核心发现"></section>
 
+    <section class="wb-explorer wrap" id="wbExplorer" aria-label="搜索项目数据"></section>
     <section class="workspace wrap" id="workspace">
       <div class="section-head">
         <div>
@@ -315,14 +314,10 @@
     <div class="foot wrap">
       <div>
         GoalScope · 球门视角 — 数据：<a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb Open Data</a>
-        （非商业研究/作品展示；版权归 StatsBomb 所有）
+        （非商业研究/数据展示；版权归 StatsBomb 所有）
       </div>
       <div>
         <a href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">源代码与复现说明 ↗</a>
-        &nbsp;·&nbsp; 作品集：<a href="https://qq3505671095-coder.github.io/gamepulse/" target="_blank" rel="noopener">GamePulse</a> ·
-        <a href="https://qq3505671095-coder.github.io/shopops/" target="_blank" rel="noopener">ShopOps</a> ·
-        <a href="https://qq3505671095-coder.github.io/incrementlab/" target="_blank" rel="noopener">IncrementLab</a> ·
-        <a href="https://qq3505671095-coder.github.io/portfolio/" target="_blank" rel="noopener">全部作品</a>
         &nbsp;·&nbsp; 林存哲 · 2026
       </div>
     </div>
