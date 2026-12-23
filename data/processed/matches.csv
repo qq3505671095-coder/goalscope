@@ -1,0 +1,116 @@
+match_id,competition_key,short_name,match_date,stage,stadium,home_team,away_team,home_score,away_score,home_xg,away_xg,home_shots,away_shots,home_big_chances,away_big_chances
+3930158,euro2024,欧洲杯 2024,2024-06-14,Group Stage,Allianz Arena,Germany,Scotland,5,1,1.8446,0.0605,20,1,1,0
+3930159,euro2024,欧洲杯 2024,2024-06-15,Group Stage,RheinEnergieStadion,Hungary,Switzerland,1,3,1.1028,2.0958,6,15,1,3
+3930160,euro2024,欧洲杯 2024,2024-06-15,Group Stage,Olympiastadion Berlin,Spain,Croatia,3,0,1.5672,2.4821,11,16,2,2
+3930161,euro2024,欧洲杯 2024,2024-06-15,Group Stage,Signal-Iduna-Park,Italy,Albania,2,1,1.4498,0.3546,17,8,0,0
+3938637,euro2024,欧洲杯 2024,2024-06-16,Group Stage,Volksparkstadion,Poland,Netherlands,1,2,0.9092,1.3128,12,21,0,0
+3930162,euro2024,欧洲杯 2024,2024-06-16,Group Stage,MHPArena,Slovenia,Denmark,1,1,0.9664,1.5112,11,16,1,1
+3930163,euro2024,欧洲杯 2024,2024-06-16,Group Stage,VELTINS-Arena,Serbia,England,0,1,0.2494,0.5588,6,5,0,0
+3938638,euro2024,欧洲杯 2024,2024-06-17,Group Stage,Allianz Arena,Romania,Ukraine,3,0,1.1211,0.5435,10,13,1,0
+3930164,euro2024,欧洲杯 2024,2024-06-17,Group Stage,Deutsche Bank Park,Belgium,Slovakia,0,1,1.7503,0.7111,16,10,1,0
+3930165,euro2024,欧洲杯 2024,2024-06-17,Group Stage,Merkur Spiel-Arena,Austria,France,0,1,0.7483,1.9045,5,14,1,2
+3938639,euro2024,欧洲杯 2024,2024-06-18,Group Stage,Signal-Iduna-Park,Turkey,Georgia,3,1,2.4034,1.5786,22,14,4,2
+3930166,euro2024,欧洲杯 2024,2024-06-18,Group Stage,Red Bull Arena,Portugal,Czech Republic,2,1,1.8375,0.3148,19,5,2,0
+3930167,euro2024,欧洲杯 2024,2024-06-19,Group Stage,Volksparkstadion,Croatia,Albania,2,2,1.8586,1.3259,21,14,0,1
+3930168,euro2024,欧洲杯 2024,2024-06-19,Group Stage,MHPArena,Germany,Hungary,2,0,1.4837,1.228,19,11,0,1
+3930169,euro2024,欧洲杯 2024,2024-06-19,Group Stage,RheinEnergieStadion,Scotland,Switzerland,1,1,0.7719,0.9902,12,11,0,0
+3930170,euro2024,欧洲杯 2024,2024-06-20,Group Stage,Allianz Arena,Slovenia,Serbia,1,1,1.5522,1.4613,12,15,2,0
+3930171,euro2024,欧洲杯 2024,2024-06-20,Group Stage,Deutsche Bank Park,Denmark,England,1,1,0.7333,1.1727,16,12,0,1
+3930172,euro2024,欧洲杯 2024,2024-06-20,Group Stage,VELTINS-Arena,Spain,Italy,1,0,1.5339,0.1434,20,4,0,0
+3938640,euro2024,欧洲杯 2024,2024-06-21,Group Stage,Merkur Spiel-Arena,Slovakia,Ukraine,1,2,0.7461,1.7317,14,13,0,3
+3938641,euro2024,欧洲杯 2024,2024-06-21,Group Stage,Olympiastadion Berlin,Poland,Austria,1,3,1.4381,1.8217,15,15,1,1
+3930173,euro2024,欧洲杯 2024,2024-06-21,Group Stage,Trainingszentrum RB Leipzig Platz 1,Netherlands,France,0,0,0.7382,1.2184,9,15,0,1
+3938642,euro2024,欧洲杯 2024,2024-06-22,Group Stage,Volksparkstadion,Georgia,Czech Republic,1,1,1.1799,2.8655,5,27,2,2
+3930174,euro2024,欧洲杯 2024,2024-06-22,Group Stage,Signal-Iduna-Park,Turkey,Portugal,0,3,0.779,1.9012,11,12,1,2
+3930175,euro2024,欧洲杯 2024,2024-06-22,Group Stage,RheinEnergieStadion,Belgium,Romania,2,0,1.6458,1.246,20,14,0,2
+3930176,euro2024,欧洲杯 2024,2024-06-23,Group Stage,Deutsche Bank Park,Switzerland,Germany,1,1,0.2801,1.5417,4,18,0,0
+3930177,euro2024,欧洲杯 2024,2024-06-23,Group Stage,MHPArena,Scotland,Hungary,0,1,0.1835,1.001,4,14,0,0
+3930178,euro2024,欧洲杯 2024,2024-06-24,Group Stage,Red Bull Arena,Croatia,Italy,1,1,1.4832,0.9854,6,13,2,0
+3930179,euro2024,欧洲杯 2024,2024-06-24,Group Stage,Merkur Spiel-Arena,Albania,Spain,0,1,0.5032,0.9517,10,16,0,0
+3938643,euro2024,欧洲杯 2024,2024-06-25,Group Stage,Signal-Iduna-Park,France,Poland,1,1,1.8915,1.1791,19,10,1,1
+3930180,euro2024,欧洲杯 2024,2024-06-25,Group Stage,Olympiastadion Berlin,Netherlands,Austria,2,3,1.5102,1.0579,11,9,2,1
+3930181,euro2024,欧洲杯 2024,2024-06-25,Group Stage,RheinEnergieStadion,England,Slovenia,0,0,0.7562,0.1649,12,4,1,0
+3930182,euro2024,欧洲杯 2024,2024-06-25,Group Stage,Allianz Arena,Denmark,Serbia,0,0,0.5515,0.3244,10,5,0,0
+3938645,euro2024,欧洲杯 2024,2024-06-26,Group Stage,MHPArena,Ukraine,Belgium,0,0,0.7092,0.634,14,12,0,0
+3930183,euro2024,欧洲杯 2024,2024-06-26,Group Stage,Deutsche Bank Park,Slovakia,Romania,1,1,0.8447,1.1219,13,9,0,1
+3938644,euro2024,欧洲杯 2024,2024-06-26,Group Stage,VELTINS-Arena,Georgia,Portugal,2,0,1.3455,2.3561,7,22,1,1
+3930184,euro2024,欧洲杯 2024,2024-06-26,Group Stage,Volksparkstadion,Czech Republic,Turkey,1,2,1.4103,1.2175,12,18,1,0
+3940878,euro2024,欧洲杯 2024,2024-06-29,Round of 16,Olympiastadion Berlin,Switzerland,Italy,2,0,0.7824,0.7257,16,11,0,1
+3940983,euro2024,欧洲杯 2024,2024-06-29,Round of 16,Signal-Iduna-Park,Germany,Denmark,2,0,2.2266,1.0735,15,10,2,1
+3941017,euro2024,欧洲杯 2024,2024-06-30,Round of 16,VELTINS-Arena,England,Slovakia,2,1,1.5867,1.5478,16,13,1,2
+3941018,euro2024,欧洲杯 2024,2024-06-30,Round of 16,RheinEnergieStadion,Spain,Georgia,4,1,2.7647,0.1131,35,4,0,0
+3941019,euro2024,欧洲杯 2024,2024-07-01,Round of 16,Merkur Spiel-Arena,France,Belgium,1,0,1.262,0.3632,19,5,0,0
+3941020,euro2024,欧洲杯 2024,2024-07-01,Round of 16,Deutsche Bank Park,Portugal,Slovenia,0,0,1.7212,0.7155,20,10,1,0
+3941021,euro2024,欧洲杯 2024,2024-07-02,Round of 16,Allianz Arena,Romania,Netherlands,0,3,0.2677,2.6262,5,24,0,3
+3941022,euro2024,欧洲杯 2024,2024-07-02,Round of 16,Red Bull Arena,Austria,Turkey,1,2,2.487,0.8825,21,6,1,1
+3942226,euro2024,欧洲杯 2024,2024-07-05,Quarter-finals,MHPArena,Spain,Germany,2,1,1.5341,1.6291,19,23,0,0
+3942349,euro2024,欧洲杯 2024,2024-07-05,Quarter-finals,Volksparkstadion,Portugal,France,0,0,1.4088,1.0674,15,20,0,0
+3942227,euro2024,欧洲杯 2024,2024-07-06,Quarter-finals,Merkur Spiel-Arena,England,Switzerland,1,1,0.537,1.2014,13,12,0,1
+3942382,euro2024,欧洲杯 2024,2024-07-06,Quarter-finals,Olympiastadion Berlin,Netherlands,Turkey,2,1,0.7189,1.1824,11,15,0,0
+3942752,euro2024,欧洲杯 2024,2024-07-09,Semi-finals,Allianz Arena,Spain,France,2,1,0.4215,0.8508,6,9,0,0
+3942819,euro2024,欧洲杯 2024,2024-07-10,Semi-finals,Signal-Iduna-Park,Netherlands,England,1,2,0.4122,1.2366,7,9,0,1
+3943043,euro2024,欧洲杯 2024,2024-07-14,Final,Olympiastadion Berlin,Spain,England,2,1,1.7917,0.7264,16,9,0,0
+3857286,wc2022,世界杯 2022,2022-11-20,Group Stage,Al Bayt Stadium,Qatar,Ecuador,0,2,0.3042,1.154,5,6,0,1
+3857271,wc2022,世界杯 2022,2022-11-21,Group Stage,Sheikh Khalifa International Stadium,England,Iran,6,2,1.9872,1.4557,13,8,2,2
+3857285,wc2022,世界杯 2022,2022-11-21,Group Stage,Al Thumama Stadium,Senegal,Netherlands,0,2,0.6915,1.1239,15,10,0,1
+3857282,wc2022,世界杯 2022,2022-11-21,Group Stage,Ahmad bin Ali Stadium,United States,Wales,1,1,0.6025,1.3953,6,7,0,1
+3857300,wc2022,世界杯 2022,2022-11-22,Group Stage,Lusail Stadium,Argentina,Saudi Arabia,1,2,2.4916,0.1535,15,3,3,0
+3857254,wc2022,世界杯 2022,2022-11-22,Group Stage,Education City Stadium ,Denmark,Tunisia,0,0,1.5666,1.0599,11,13,1,1
+3857265,wc2022,世界杯 2022,2022-11-22,Group Stage,Stadium 974,Mexico,Poland,0,0,0.5291,1.1379,11,6,0,1
+3857279,wc2022,世界杯 2022,2022-11-22,Group Stage,Al Janoub Stadium   ,France,Australia,4,1,3.1705,0.3233,23,4,2,0
+3857277,wc2022,世界杯 2022,2022-11-23,Group Stage,Al Bayt Stadium,Morocco,Croatia,0,0,0.3626,0.8499,8,5,0,1
+3857284,wc2022,世界杯 2022,2022-11-23,Group Stage,Sheikh Khalifa International Stadium,Germany,Japan,1,2,2.768,1.2493,26,12,2,1
+3857291,wc2022,世界杯 2022,2022-11-23,Group Stage,Al Thumama Stadium,Spain,Costa Rica,7,0,2.7619,0.0,17,0,3,0
+3857268,wc2022,世界杯 2022,2022-11-23,Group Stage,Ahmad bin Ali Stadium,Belgium,Canada,1,0,0.67,2.5462,9,22,0,1
+3857290,wc2022,世界杯 2022,2022-11-24,Group Stage,Al Janoub Stadium   ,Switzerland,Cameroon,1,0,1.4265,0.6131,7,8,1,0
+3857287,wc2022,世界杯 2022,2022-11-24,Group Stage,Education City Stadium ,Uruguay,South Korea,0,0,0.4173,0.493,10,7,0,1
+3857298,wc2022,世界杯 2022,2022-11-24,Group Stage,Stadium 974,Portugal,Ghana,3,2,2.0969,0.78,11,9,2,1
+3857258,wc2022,世界杯 2022,2022-11-24,Group Stage,Lusail Stadium,Brazil,Serbia,2,0,2.1239,0.1633,23,5,2,0
+3857273,wc2022,世界杯 2022,2022-11-25,Group Stage,Ahmad bin Ali Stadium,Wales,Iran,0,2,0.6156,1.454,10,21,0,0
+3857301,wc2022,世界杯 2022,2022-11-25,Group Stage,Al Thumama Stadium,Qatar,Senegal,1,3,0.9601,0.903,10,12,1,0
+3857274,wc2022,世界杯 2022,2022-11-25,Group Stage,Sheikh Khalifa International Stadium,Netherlands,Ecuador,1,1,0.1045,1.6511,2,15,0,1
+3857272,wc2022,世界杯 2022,2022-11-25,Group Stage,Al Bayt Stadium,England,United States,0,0,0.4606,0.5143,8,10,0,0
+3857288,wc2022,世界杯 2022,2022-11-26,Group Stage,Al Janoub Stadium   ,Tunisia,Australia,0,1,1.0522,0.359,14,9,0,0
+3857297,wc2022,世界杯 2022,2022-11-26,Group Stage,Education City Stadium ,Poland,Saudi Arabia,2,0,1.7342,1.972,9,17,2,2
+3857266,wc2022,世界杯 2022,2022-11-26,Group Stage,Stadium 974,France,Denmark,2,1,1.9336,0.8885,21,10,1,0
+3857289,wc2022,世界杯 2022,2022-11-26,Group Stage,Lusail Stadium,Argentina,Mexico,2,0,0.3252,0.2064,5,4,0,0
+3857295,wc2022,世界杯 2022,2022-11-27,Group Stage,Ahmad bin Ali Stadium,Japan,Costa Rica,0,1,0.7735,0.1994,13,4,0,0
+3857283,wc2022,世界杯 2022,2022-11-27,Group Stage,Al Thumama Stadium,Belgium,Morocco,0,2,0.6426,0.9911,10,10,0,1
+3857281,wc2022,世界杯 2022,2022-11-27,Group Stage,Sheikh Khalifa International Stadium,Croatia,Canada,4,1,2.6102,0.2868,13,8,3,0
+3857263,wc2022,世界杯 2022,2022-11-27,Group Stage,Al Bayt Stadium,Spain,Germany,1,1,0.6395,1.147,7,11,1,1
+3857259,wc2022,世界杯 2022,2022-11-28,Group Stage,Al Janoub Stadium   ,Cameroon,Serbia,3,3,2.0703,1.7381,13,15,2,1
+3857299,wc2022,世界杯 2022,2022-11-28,Group Stage,Education City Stadium ,South Korea,Ghana,2,3,1.3678,1.1805,21,7,0,1
+3857269,wc2022,世界杯 2022,2022-11-28,Group Stage,Stadium 974,Brazil,Switzerland,1,0,0.9227,0.2886,13,6,0,0
+3857270,wc2022,世界杯 2022,2022-11-28,Group Stage,Lusail Stadium,Portugal,Uruguay,2,0,1.2137,1.2167,15,11,1,1
+3857294,wc2022,世界杯 2022,2022-11-29,Group Stage,Al Bayt Stadium,Netherlands,Qatar,2,0,1.714,0.1437,13,5,1,0
+3857267,wc2022,世界杯 2022,2022-11-29,Group Stage,Sheikh Khalifa International Stadium,Ecuador,Senegal,1,2,1.0017,1.7075,9,13,1,1
+3857278,wc2022,世界杯 2022,2022-11-29,Group Stage,Al Thumama Stadium,Iran,United States,0,1,0.9208,1.1697,4,12,2,1
+3857261,wc2022,世界杯 2022,2022-11-29,Group Stage,Ahmad bin Ali Stadium,Wales,England,0,3,0.208,2.9155,7,18,0,3
+3857275,wc2022,世界杯 2022,2022-11-30,Group Stage,Education City Stadium ,Tunisia,France,1,0,0.2983,0.477,5,10,0,0
+3857257,wc2022,世界杯 2022,2022-11-30,Group Stage,Al Janoub Stadium   ,Australia,Denmark,1,0,0.4697,0.7372,8,14,0,0
+3857260,wc2022,世界杯 2022,2022-11-30,Group Stage,Lusail Stadium,Saudi Arabia,Mexico,1,2,1.0761,2.3221,10,26,1,2
+3857264,wc2022,世界杯 2022,2022-11-30,Group Stage,Stadium 974,Poland,Argentina,0,2,0.1976,3.0767,4,24,0,2
+3857276,wc2022,世界杯 2022,2022-12-01,Group Stage,Al Thumama Stadium,Canada,Morocco,1,2,1.0956,0.4264,5,7,1,0
+3857296,wc2022,世界杯 2022,2022-12-01,Group Stage,Ahmad bin Ali Stadium,Croatia,Belgium,0,0,0.695,2.3818,11,16,0,3
+3857255,wc2022,世界杯 2022,2022-12-01,Group Stage,Sheikh Khalifa International Stadium,Japan,Spain,2,1,1.1578,0.8577,6,12,1,1
+3857292,wc2022,世界杯 2022,2022-12-01,Group Stage,Al Bayt Stadium,Costa Rica,Germany,2,4,1.0347,4.3161,7,31,1,5
+3857293,wc2022,世界杯 2022,2022-12-02,Group Stage,Al Janoub Stadium   ,Ghana,Uruguay,0,2,1.3927,1.6366,9,12,1,1
+3857262,wc2022,世界杯 2022,2022-12-02,Group Stage,Education City Stadium ,South Korea,Portugal,2,1,1.399,0.9737,12,13,2,0
+3857256,wc2022,世界杯 2022,2022-12-02,Group Stage,Stadium 974,Serbia,Switzerland,2,3,1.189,3.1035,12,14,1,5
+3857280,wc2022,世界杯 2022,2022-12-02,Group Stage,Lusail Stadium,Cameroon,Brazil,1,0,0.3834,2.3782,7,21,0,0
+3869117,wc2022,世界杯 2022,2022-12-03,Round of 16,Sheikh Khalifa International Stadium,Netherlands,United States,3,1,1.4819,1.6521,11,18,0,2
+3869151,wc2022,世界杯 2022,2022-12-03,Round of 16,Ahmad bin Ali Stadium,Argentina,Australia,2,1,1.4816,0.4261,14,5,1,0
+3869152,wc2022,世界杯 2022,2022-12-04,Round of 16,Al Thumama Stadium,France,Poland,3,1,1.1264,1.5935,16,12,0,1
+3869118,wc2022,世界杯 2022,2022-12-04,Round of 16,Al Bayt Stadium,England,Senegal,3,0,1.02,0.9728,8,10,0,1
+3869219,wc2022,世界杯 2022,2022-12-05,Round of 16,Al Janoub Stadium   ,Japan,Croatia,1,1,1.069,0.8544,13,17,1,0
+3869253,wc2022,世界杯 2022,2022-12-05,Round of 16,Stadium 974,Brazil,South Korea,4,1,3.2614,0.3448,18,8,3,0
+3869220,wc2022,世界杯 2022,2022-12-06,Round of 16,Education City Stadium ,Morocco,Spain,0,0,0.5704,0.495,6,12,0,0
+3869254,wc2022,世界杯 2022,2022-12-06,Round of 16,Lusail Stadium,Portugal,Switzerland,6,1,2.2843,1.2718,15,10,4,1
+3869420,wc2022,世界杯 2022,2022-12-09,Quarter-finals,Education City Stadium ,Croatia,Brazil,1,1,0.6329,1.8163,9,20,0,1
+3869321,wc2022,世界杯 2022,2022-12-09,Quarter-finals,Lusail Stadium,Netherlands,Argentina,2,2,0.5695,1.9392,7,14,0,2
+3869486,wc2022,世界杯 2022,2022-12-10,Quarter-finals,Al Thumama Stadium,Morocco,Portugal,1,0,0.972,0.7441,9,12,1,0
+3869354,wc2022,世界杯 2022,2022-12-10,Quarter-finals,Al Bayt Stadium,England,France,1,2,2.3526,0.8394,16,8,2,0
+3869519,wc2022,世界杯 2022,2022-12-13,Semi-finals,Lusail Stadium,Argentina,Croatia,3,0,1.8644,0.4101,9,12,3,0
+3869552,wc2022,世界杯 2022,2022-12-14,Semi-finals,Al Bayt Stadium,France,Morocco,2,0,2.0024,1.2304,14,13,1,1
+3869684,wc2022,世界杯 2022,2022-12-17,3rd Place Final,Sheikh Khalifa International Stadium,Croatia,Morocco,2,1,0.8493,0.9915,12,9,0,1
+3869685,wc2022,世界杯 2022,2022-12-18,Final,Lusail Stadium,Argentina,France,3,3,2.7583,2.2726,20,10,3,2

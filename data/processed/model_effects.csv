@@ -1,0 +1,29 @@
+feature,kind,readable,coef,odds_ratio
+cat__body_part_Left Foot,category_vs_reference,body_part_Left Foot,1.285,3.6146
+cat__body_part_Right Foot,category_vs_reference,body_part_Right Foot,1.1726,3.2303
+cat__body_part_Other,category_vs_reference,body_part_Other,-0.6711,0.5111
+cat__technique_Normal,category_vs_reference,technique_Normal,0.6577,1.9304
+cat__technique_Lob,category_vs_reference,technique_Lob,0.6424,1.9011
+cat__play_pattern_From Goal Kick,category_vs_reference,play_pattern_From Goal Kick,0.5687,1.7659
+ff__gk_off_line,per_1sd,gk_off_line,0.4893,1.6312
+ff__defenders_in_cone,per_1sd,defenders_in_cone,-0.3834,0.6815
+ff__min_defender_dist,per_1sd,min_defender_dist,0.3821,1.4654
+cat__play_pattern_From Throw In,category_vs_reference,play_pattern_From Throw In,0.363,1.4376
+cat__play_pattern_From Keeper,category_vs_reference,play_pattern_From Keeper,0.3245,1.3833
+ff__gk_dist_goal,per_1sd,gk_dist_goal,-0.3084,0.7346
+flag__one_on_one,flag_vs_not,one_on_one,0.275,1.3165
+cat__play_pattern_From Kick Off,category_vs_reference,play_pattern_From Kick Off,-0.2577,0.7728
+flag__under_pressure,flag_vs_not,under_pressure,-0.2572,0.7732
+cat__play_pattern_From Counter,category_vs_reference,play_pattern_From Counter,0.2548,1.2901
+cat__technique_Diving Header,category_vs_reference,technique_Diving Header,0.2363,1.2665
+cat__play_pattern_From Free Kick,category_vs_reference,play_pattern_From Free Kick,0.1822,1.1999
+cat__play_pattern_Regular Play,category_vs_reference,play_pattern_Regular Play,0.1614,1.1752
+ff__defenders_within_5m,per_1sd,defenders_within_5m,-0.1353,0.8734
+cat__play_pattern_Other,category_vs_reference,play_pattern_Other,-0.1291,0.8789
+cat__technique_Overhead Kick,category_vs_reference,technique_Overhead Kick,-0.125,0.8825
+cat__shot_type_Free Kick,category_vs_reference,shot_type_Free Kick,-0.11,0.8958
+cat__technique_Half Volley,category_vs_reference,technique_Half Volley,-0.0961,0.9084
+cat__shot_type_Open Play,category_vs_reference,shot_type_Open Play,0.0902,1.0944
+cat__technique_Volley,category_vs_reference,technique_Volley,0.0889,1.093
+flag__first_time,flag_vs_not,first_time,-0.0415,0.9594
+flag__deflection,flag_vs_not,deflection,0.0,1.0

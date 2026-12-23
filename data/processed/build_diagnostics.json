@@ -1,0 +1,15 @@
+{
+  "matches": 115,
+  "events": 422561,
+  "freeze_shots": 2735,
+  "shots": 2769,
+  "penalties": 35,
+  "goals_from_shots": 276,
+  "players_with_minutes": 1173,
+  "teams": 44,
+  "freeze_coverage_by_comp": {
+    "euro2024": 0.9909,
+    "wc2022": 0.9849
+  },
+  "xg_total": 276.71
+}

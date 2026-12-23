@@ -1,0 +1,30 @@
+{
+  "competitions": [
+    {
+      "key": "euro2024",
+      "name": "UEFA Euro 2024",
+      "short_name": "欧洲杯 2024",
+      "competition_id": 55,
+      "season_id": 282,
+      "with_360": true
+    },
+    {
+      "key": "wc2022",
+      "name": "FIFA World Cup 2022",
+      "short_name": "世界杯 2022",
+      "competition_id": 43,
+      "season_id": 106,
+      "with_360": false
+    }
+  ],
+  "model": {
+    "random_state": 42,
+    "cv_folds": 5,
+    "bootstrap_reps": 2000
+  },
+  "site": {
+    "repo": "goalscope",
+    "title": "GoalScope · 球门视角"
+  }
+}
+
