@@ -1,0 +1,46 @@
+# GoalScope 项目交接
+
+更新时间：2026-12-23（北京时间）
+
+## 当前状态
+
+- 在线看板：https://qq3505671095-coder.github.io/goalscope/ （GitHub Pages，`main` / `docs`）
+- 仓库：https://github.com/qq3505671095-coder/goalscope
+- 本地：`D:\codex\goalscope`
+- 数据：StatsBomb Open Data（Euro 2024：55/282；World Cup 2022：43/106），非商业作品展示；原始 JSON 在 `data/raw/`（已 gitignore）。
+
+## 最新版本（2026-12-23 升级）
+
+- 自动比赛简报：115 场中文述评（结果 vs xG、大机会、最高质量射门、xG+xA 最高球员），看板支持打印/导出 PDF。
+- 球员球探升级：同赛事同位置百分位、同赛事相似球员（9 项每 90 指标余弦相似度）、两球员对比、按比赛 bootstrap 2,000 次的 xG+xA/90 95% CI；球队 xG 差/场也有 CI。
+- 数据工程：`player_match_stats.csv` 逐场对账（xG/xA/分钟）；DuckDB `sql/` 分层 + 15 条查询（`reports/sql_checks.json`）；`reports/data_quality.md` 12 项对账全部 PASS；看板新增“数据口径”页。
+- 测试：12 个测试全过（含逐场对账、briefs/dq 契约、相似球员与 CI）；GitHub Actions 增加 `python -m goalscope sql`。
+- 文档：README 重写（简历 3 条、60–90 秒演示稿、10 个面试问答、四项目导航）；报告 `reports/analysis_report.md`。
+
+## 关键结果（不要改动口径）
+
+- 样本：115 场、422,561 条事件、2,769 次射门；非点球 2,734 次且 100% 带 360° 定格帧。
+- xG：距离+角度 log loss 0.2791 → +射门情境 0.2664 → +360° **0.2602**；AUC 0.729 → 0.765 → **0.788**；360° 增量 Δ −0.0062（95% CI [−0.0115, −0.0015]）；Brier CI 跨 0。
+- StatsBomb 专有 xG 0.2468 作为参考基准（同批射门直接评估，不是同条件 CV），不声称超越。
+- 置信区间：球员/球队按比赛重采样 2,000 次（种子 42/43），只对 ≥270 分钟球员计算；区间较宽要如实展示。
+- 坐标口径：StatsBomb 事件坐标在持球方进攻方向下归一化；PPDA 不含压迫事件；点球大战 period 5 已排除。
+
+## 常用命令
+
+```powershell
+cd D:\codex\goalscope
+py -3 -m goalscope download --workers 4
+py -3 -m goalscope build
+py -3 -m goalscope model
+py -3 -m goalscope sql
+py -3 -m goalscope report
+py -3 -m unittest discover -s tests -v
+```
+
+## 已知坑
+
+- 修改 `report.py` 后要重跑 `python -m goalscope report`；`docs/data/*.json` 与 README 都是生成的。
+- `docs/assets/app.js` 中球队字段名是 `xgDiffPm`（大写 G/D），不要写成 `xg_diff_pm`。
+- 页面用 `fetch` 加载 JSON，本地预览需 HTTP 服务器，不能直接双击 `docs/index.html`。
+- 打印按钮通过 `window.print()` + `#printArea` 实现，改动后检查 `@media print` 规则。
+
