@@ -19,6 +19,7 @@
 - 求职材料：简历 3 条、演示稿与 10 问已移到本地 `CAREER_PREP.md`（已 gitignore），不再放入公开 README 或提交。
 - 2026-12-23 工作区视觉/交互：默认进入 `#matches` 比赛复盘，首屏可见赛事/比赛切换、自动简报与射门图；桌面改为应用顶栏 + 侧边 Explorer + 分析上下文，移动端改为横向视图导航；加入 `Ctrl/Cmd+K` 快速跳转和独立 `workbench.css` / `workbench.js`。数据 JSON、模型结果、旧 URL 与字段不变；`brief.css` 保留但不再加载。
 - 2026-12-23 数据搜索：`goalscope/search_index.py` 在 `report` 时从本项目 `docs/data/*.json` 重建索引（1,346 条）；主界面常驻数据探索区，顶栏与 `Ctrl/Cmd+K` 聚焦该区域，可搜球员、球队、比赛和指标并定位具体对象。公开界面不链接其他项目、作品集入口或 `DECISION_BRIEF.md`。
+- 2026-12-24 独立化收尾：顶栏移除 `Project / GoalScope` 外壳；项目作为独立数据产品维护，不设作品集总入口或跨项目链接。
 
 ## 关键结果（不要改动口径）
 
