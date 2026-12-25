@@ -3,247 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GoalScope · 足球机会质量与 360° 防守分析</title>
-  <meta name="description" content="GoalScope：用 2,734 次非点球射门检验 360° 防守站位对 xG 的增量，并展示证据强度与适用边界。">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d4632'/%3E%3Ccircle cx='40' cy='32' r='13' fill='none' stroke='%23f6f3ea' stroke-width='3'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%23e25f2d'/%3E%3Cpath d='M8 32h16' stroke='%23f6f3ea' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/workbench.css">
+  <title>GoalScope · 比赛与球探研究台</title>
+  <meta name="description" content="GoalScope 是 StatsBomb 欧洲杯 2024 与世界杯 2022 的足球研究工作台：比赛简报、射门图、球员球探、球队风格与 xG 模型证据。">
+  <meta property="og:title" content="GoalScope · 比赛与球探研究台">
+  <meta property="og:description" content="115 场比赛、2,769 次射门、1,173 名球员：把一场比赛拆成射门与防守站位，把球探判断放进百分位与置信区间。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23184d38'/%3E%3Ccircle cx='40' cy='32' r='12' fill='none' stroke='%23fbf8ef' stroke-width='3'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%23c5522c'/%3E%3Cpath d='M8 32h16' stroke='%23fbf8ef' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/scope.css">
 </head>
-<body id="top" data-app="goalscope">
-  <header class="topbar">
-    <div class="topbar-inner wrap">
-      <a class="brand" href="#top" aria-label="GoalScope 首页">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="11" fill="#0d4632"/>
-          <circle cx="25" cy="20" r="8.2" fill="none" stroke="#f6f3ea" stroke-width="1.8"/>
-          <circle cx="25" cy="20" r="2.6" fill="#e25f2d"/>
-          <path d="M6 20h9" stroke="#f6f3ea" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span class="brand-name">GoalScope</span>
-        <span class="brand-sub">球门视角</span>
+<body data-view="matches">
+  <header class="gs-header">
+    <div class="header-inner">
+      <a class="brand" href="#matches" data-view-link="matches" aria-label="GoalScope 比赛与球探研究台">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><rect width="36" height="36" rx="7"/><circle cx="23" cy="18" r="8"/><circle cx="23" cy="18" r="2.6"/><path d="M5 18h8"/></svg>
+        </span>
+        <span class="brand-text"><strong>GoalScope</strong><small>比赛与球探研究台</small></span>
       </a>
-      <div class="topbar-actions">
-        <button class="cmd-trigger" type="button" aria-label="搜索项目中的真实数据"><span>搜索数据</span><kbd>Ctrl K</kbd></button>
-        <a class="gh" href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">GitHub ↗</a>
+      <span class="dataset-chip">StatsBomb Open Data · 欧洲杯 2024 + 世界杯 2022</span>
+      <div class="header-right">
+        <a class="header-link" href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">源代码 ↗</a>
       </div>
     </div>
   </header>
 
-  <div class="wb-shell">
-    <aside class="wb-sidebar" aria-label="分析工作区">
-      <p class="side-label">Explorer</p>
-      <nav class="nav side-nav" aria-label="主导航">
-        <button data-tab="overview">总览</button>
-        <button data-tab="matches" class="active">比赛复盘</button>
-        <button data-tab="players">球员球探</button>
-        <button data-tab="teams">球队风格</button>
-        <button data-tab="model">模型方法</button>
-        <button data-tab="data">数据口径</button>
-      </nav>
-      <div class="side-context">
-        <h4>分析上下文</h4>
-        <dl>
-          <div><dt>数据集</dt><dd>StatsBomb Open</dd></div>
-          <div><dt>比赛</dt><dd>115 场</dd></div>
-          <div><dt>射门</dt><dd>2,734 次</dd></div>
-          <div><dt>覆盖</dt><dd>2022 · 2024</dd></div>
-        </dl>
-      </div>
-      <div class="side-bottom">
-        <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/README.md" target="_blank" rel="noopener">方法与复现说明 ↗</a>
-      </div>
-    </aside>
+  <nav class="gs-nav" aria-label="主导航">
+    <div class="nav-inner">
+      <button type="button" class="nav-tab active" data-view="matches">比赛研究</button>
+      <button type="button" class="nav-tab" data-view="players">球探</button>
+      <button type="button" class="nav-tab" data-view="teams">球队</button>
+      <button type="button" class="nav-tab" data-view="model">模型证据</button>
+      <button type="button" class="nav-tab" data-view="data">数据口径</button>
+      <span class="nav-status" id="navStatus">115 场 · 2,769 次射门 · 1,173 名球员</span>
+    </div>
+  </nav>
+
   <main>
-    <section class="decision-shell">
-      <div class="wrap decision">
-        <div class="decision-main">
-          <p class="decision-code">FOOTBALL / SHOT QUALITY</p>
-          <p class="decision-source">StatsBomb Open Data · 欧洲杯 2024 + 世界杯 2022 · 115 场比赛</p>
-          <h1>360° 防守站位，究竟多解释了多少？</h1>
-          <p class="decision-answer"><span class="answer-label">结论</span>在射门距离、角度与情境之上，360° 防守站位改善了 log loss：<strong>Δ −0.0062，按比赛 bootstrap 95% CI 为 [−0.0115, −0.0015]</strong>。但 Brier 改善的区间跨过 0，证据并不一致。它可以补充 xG 与球探判断，不适合被包装成“看站位就能定论”的指标。</p>
-          <div class="decision-actions">
-            <button class="btn primary" data-goto="matches">查看比赛证据</button>
-            <button class="btn" data-goto="model">查看模型与区间</button>
+    <section class="view active" id="view-matches" data-view-panel="matches">
+      <div class="match-shell">
+        <aside class="match-index" aria-label="比赛索引">
+          <div class="index-intro">
+            <h1>比赛研究</h1>
+            <p>选一场比赛，读自动中文简报，查看射门图、累计 xG 与关键事实。所有 xG 都带来源口径。</p>
           </div>
-        </div>
-        <aside class="decision-board">
-          <div class="board-status"><span>模型状态</span><span class="evidence-badge">指标证据不一致</span></div>
-          <dl>
-            <div><dt>适用场景</dt><dd>把站位特征作为模型补充，并在球探结论中同时展示区间与样本量。</dd></div>
-            <div><dt>使用限制</dt><dd>不能据单次射门的防守站位下因果结论，也不能据此给球员做确定排名。</dd></div>
-            <div><dt>待验证</dt><dd>跨赛事、跨赛季检查校准和区间稳定性，优先关注 Brier 证据为何不一致。</dd></div>
-          </dl>
+          <div class="comp-tabs" id="matchCompTabs" role="tablist" aria-label="赛事"></div>
+          <div class="match-search">
+            <label for="matchSearch">查找比赛</label>
+            <input id="matchSearch" type="search" placeholder="球队、阶段、日期、球场" autocomplete="off">
+          </div>
+          <div class="index-count" id="matchCount"></div>
+          <div class="match-list" id="matchList"></div>
         </aside>
-      </div>
-      <div class="wrap decision-metrics" aria-label="核心证据">
-        <div class="decision-metric"><b>2,734</b><small>非点球射门，全部带 360° 定格帧</small></div>
-        <div class="decision-metric"><b>−0.0062</b><small>加入 360° 后 log loss 差值，95% CI [−0.0115, −0.0015]</small></div>
-        <div class="decision-metric"><b>Brier CI 跨 0</b><small>0.0737 → 0.0725，改善方向一致但证据较弱</small></div>
-      </div>
-    </section>
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <div class="eyebrow">StatsBomb Open Data · 欧洲杯 2024 × 世界杯 2022</div>
-        <h1>把一次射门，<br>拆成 <em>360</em> 度。</h1>
-        <p class="lede">
-          115 场比赛、422,561 条事件、2,769 次射门。从距离和角度出发，加入射门情境与 360° 防守站位，
-          自建一个透明的 xG 模型；再把比赛、球员和球队拆成可以点开看的数字。
-        </p>
-        <div class="hero-actions">
-          <button class="btn primary" data-goto="matches">看一场比赛复盘</button>
-          <button class="btn ghost" data-goto="model">看模型怎么打分</button>
-        </div>
-        <div class="hero-foot" id="heroFoot">
-          <span><b>2,734</b> 次非点球射门</span>
-          <span><b>100%</b> 带 360 定格帧</span>
-          <span>Python · scikit-learn · 静态看板</span>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 560 480" role="img">
-          <defs>
-            <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#104b37"/>
-              <stop offset="1" stop-color="#082a1f"/>
-            </linearGradient>
-            <linearGradient id="heroCone" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stop-color="#ff8a5c" stop-opacity="0.34"/>
-              <stop offset="1" stop-color="#ff8a5c" stop-opacity="0.06"/>
-            </linearGradient>
-            <radialGradient id="shooterGlow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#ff8a5c" stop-opacity="0.55"/>
-              <stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/>
-            </radialGradient>
-            <clipPath id="pitchClip">
-              <rect x="24" y="68" width="512" height="388" rx="22"/>
-            </clipPath>
-            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#04160f" flood-opacity="0.35"/>
-            </filter>
-          </defs>
-          <rect x="0" y="0" width="560" height="480" rx="30" fill="url(#heroBg)"/>
-          <text x="20" y="330" font-family="Georgia, serif" font-style="italic" font-size="168" fill="#ffffff" opacity="0.035">360°</text>
-          <g clip-path="url(#pitchClip)">
-            <rect x="24" y="68" width="512" height="388" fill="#0c3c2b"/>
-            <rect x="24" y="68" width="512" height="55" fill="#104732"/>
-            <rect x="24" y="178" width="512" height="55" fill="#104732"/>
-            <rect x="24" y="288" width="512" height="55" fill="#104732"/>
-            <rect x="24" y="398" width="512" height="58" fill="#104732"/>
-            <g fill="none" stroke="#f6f3ea" stroke-opacity="0.32" stroke-width="2">
-              <rect x="24" y="68" width="512" height="388"/>
-              <line x1="496" y1="68" x2="496" y2="456"/>
-              <rect x="352" y="122" width="144" height="270"/>
-              <rect x="440" y="178" width="56" height="160"/>
-              <circle cx="374" cy="257" r="42"/>
-              <circle cx="374" cy="257" r="3" fill="#f6f3ea" stroke="none"/>
-            </g>
-            <g fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2">
-              <rect x="496" y="203" width="38" height="108"/>
-              <path d="M496 221h38M496 239h38M496 257h38M496 275h38M496 293h38M509 203v108M522 203v108"/>
-            </g>
-            <polygon points="132,366 496,203 496,311" fill="url(#heroCone)"/>
-            <g stroke="#ffbd9e" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.7">
-              <line x1="132" y1="366" x2="496" y2="203"/>
-              <line x1="132" y1="366" x2="496" y2="311"/>
-            </g>
-            <circle cx="132" cy="366" r="58" fill="url(#shooterGlow)"/>
-            <circle cx="132" cy="366" r="13" fill="#ff8a5c" stroke="#fff3ea" stroke-width="3"/>
-            <circle cx="132" cy="366" r="4" fill="#4b1708"/>
-            <g filter="url(#softShadow)">
-              <circle cx="312" cy="300" r="10" fill="#f6f3ea"/>
-              <circle cx="348" cy="246" r="10" fill="#f6f3ea"/>
-              <circle cx="392" cy="342" r="10" fill="#88a89a" opacity="0.85"/>
-            </g>
-            <circle cx="312" cy="300" r="22" fill="none" stroke="#ffbd9e" stroke-width="1.5" stroke-dasharray="3 5"/>
-            <circle cx="480" cy="259" r="12" fill="#f2c35a" stroke="#fff8e6" stroke-width="2.5"/>
-            <circle cx="480" cy="259" r="22" fill="none" stroke="#f2c35a" stroke-width="1.4" stroke-dasharray="3 5" opacity="0.9"/>
-            <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" font-weight="600">
-              <g>
-                <rect x="58" y="405" width="102" height="28" rx="14" fill="#f6f3ea" opacity="0.95"/>
-                <text x="109" y="424" text-anchor="middle" fill="#13231c">射门点 · 角度</text>
-              </g>
-              <g>
-                <rect x="246" y="256" width="96" height="27" rx="13.5" fill="#ff8a5c"/>
-                <text x="294" y="274" text-anchor="middle" fill="#2b1007">射门锥 · 防守者</text>
-              </g>
-              <g>
-                <rect x="392" y="300" width="126" height="27" rx="13.5" fill="#f2c35a"/>
-                <text x="455" y="318" text-anchor="middle" fill="#2d2107">门将离门线距离</text>
-              </g>
-            </g>
-          </g>
-          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
-            <rect x="28" y="22" width="238" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
-            <circle cx="46" cy="38" r="4" fill="#ff8a5c"/>
-            <text x="58" y="42" font-size="11.5" fill="#f6f3ea" opacity="0.88">xG = f(距离, 角度, 情境, 360° 站位)</text>
-            <rect x="364" y="22" width="168" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
-            <text x="448" y="42" font-size="11.5" fill="#f6f3ea" opacity="0.88" text-anchor="middle">2,734 shots · 100% 360°</text>
-          </g>
-        </svg>
-      </div>
-    </section>
 
-    <section class="stats wrap" id="statStrip" aria-label="项目数据"></section>
-    <section class="highlights wrap" id="highlights" aria-label="核心发现"></section>
-
-    <section class="wb-explorer wrap" id="wbExplorer" aria-label="搜索项目数据"></section>
-    <section class="workspace wrap" id="workspace">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow" id="paneKicker">WORKSPACE</div>
-          <h2 id="paneTitle">三分钟读懂</h2>
-        </div>
-        <div class="pane-hint" id="paneHint">从数据到模型，再到可以点开的比赛、球员和球队。</div>
-      </div>
-
-      <div class="pane" id="pane-overview">
-        <div class="overview-grid" id="overviewGrid"></div>
-        <div class="overview-lists" id="overviewLists"></div>
-      </div>
-
-      <div class="pane active" id="pane-matches">
-        <div class="controls">
-          <label class="control">赛事
-            <select id="matchComp"></select>
-          </label>
-          <label class="control">比赛
-            <select id="matchSelect"></select>
-          </label>
-        </div>
-        <div class="brief card" id="matchBrief"></div>
-        <div class="match-layout">
-          <div class="card pitch-card">
-            <div class="card-title">
-              <h3>射门图</h3>
-              <span class="sub">进攻方向 ↑ · 圆越大 xG 越高</span>
+        <section class="match-main" aria-label="比赛简报">
+          <div class="mobile-match-picker">
+            <label>赛事<select id="mobileComp"></select></label>
+            <label>比赛<select id="mobileMatch"></select></label>
+          </div>
+          <div class="match-breadcrumb" id="matchBreadcrumb"></div>
+          <div id="matchHero"></div>
+          <div class="match-body">
+            <article class="brief-article" id="matchBrief"></article>
+            <aside class="panel match-facts" id="matchFacts"></aside>
+          </div>
+          <div class="match-grid">
+            <section class="panel pitch-panel">
+              <div class="panel-head"><h2>射门图</h2><span>进攻方向 ↑ · 圆越大 xG 越高</span></div>
+              <div id="matchPitch"></div>
+              <div class="pitch-legend" id="pitchLegend"></div>
+            </section>
+            <section class="panel race-panel">
+              <div class="panel-head"><h2>累计 xG 走势</h2><span id="raceSub"></span></div>
+              <div id="matchRace"></div>
+            </section>
+          </div>
+          <section class="panel shots-panel">
+            <div class="panel-head">
+              <h2>射门明细</h2>
+              <div class="mini-filters" id="shotFilters" role="group" aria-label="射门筛选">
+                <button type="button" data-shot-filter="all" class="active">全部</button>
+                <button type="button" data-shot-filter="home">主队</button>
+                <button type="button" data-shot-filter="away">客队</button>
+                <button type="button" data-shot-filter="goals">进球</button>
+              </div>
             </div>
-            <div class="meta-line" id="matchMeta"></div>
-            <div id="matchPitch"></div>
-            <div class="legend" id="pitchLegend"></div>
-          </div>
-          <div class="card">
-            <div class="scoreboard" id="matchScore"></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <h3>累计 xG 走势</h3>
-            <span class="sub" id="raceSub">按射门时点累计</span>
-          </div>
-          <div id="matchRace"></div>
-        </div>
+            <div class="table-scroll"><table class="data-table" id="shotTable"></table></div>
+          </section>
+        </section>
       </div>
+    </section>
 
-      <div class="pane" id="pane-players">
-        <div class="controls">
-          <input type="search" id="playerSearch" placeholder="搜索球员 / 球队" aria-label="搜索球员或球队">
-          <label class="control">赛事
-            <select id="playerComp"></select>
-          </label>
-          <label class="control">球队
-            <select id="playerTeam"></select>
-          </label>
-          <label class="control">排序
+    <section class="view" id="view-players" data-view-panel="players" hidden>
+      <div class="wide-wrap">
+        <div class="view-heading">
+          <div><h1>球探</h1><p>同赛事、同位置百分位与相似球员；每 90 产出带按比赛 bootstrap 区间。它是讨论素材，不是能力排名。</p></div>
+        </div>
+        <div class="toolbar" id="playerToolbar">
+          <label class="search-field"><span>搜索</span><input id="playerSearch" type="search" placeholder="球员、球队、位置" autocomplete="off"></label>
+          <label><span>赛事</span><select id="playerComp"></select></label>
+          <label><span>球队</span><select id="playerTeam"></select></label>
+          <label><span>位置</span><select id="playerPos"></select></label>
+          <label><span>排序</span>
             <select id="playerSort">
               <option value="xGxA90">xG+xA / 90</option>
               <option value="xG90">xG / 90</option>
@@ -255,76 +114,58 @@
               <option value="GmxG">进球 − xG</option>
             </select>
           </label>
-          <label class="check"><input type="checkbox" id="minMinToggle" checked> 至少 270 分钟</label>
-          <span class="small-note" id="playerCount"></span>
+          <label class="check"><input type="checkbox" id="minMinToggle" checked><span>至少 270 分钟</span></label>
+          <output id="playerCount"></output>
         </div>
-        <div class="players-layout">
-          <div class="card table-card">
-            <div class="table-wrap" id="playerTable"></div>
-          </div>
-          <aside class="card player-detail" id="playerDetail"></aside>
+        <div class="scout-grid">
+          <section class="panel scout-list">
+            <div class="table-scroll" id="playerTable"></div>
+            <div class="pager" id="playerPager"></div>
+          </section>
+          <aside class="panel scout-dossier" id="playerDossier"></aside>
         </div>
-      </div>
-
-      <div class="pane" id="pane-teams">
-        <div class="controls">
-          <label class="control">赛事
-            <select id="teamComp"></select>
-          </label>
-        </div>
-        <div class="teams-layout">
-          <div class="teams-left">
-            <div class="card">
-              <div class="card-title">
-                <h3>进攻 × 防守</h3>
-                <span class="sub">每场 xG · 气泡大小 = 比赛场数</span>
-              </div>
-              <div id="teamScatter"></div>
-              <div class="legend">
-                <span><i style="background:var(--coral)"></i>xG 差前 5</span>
-                <span><i style="background:var(--green-3)"></i>其余球队</span>
-                <span>点击气泡切换球队 · 虚线为中位数</span>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-title">
-                <h3>xG 差榜</h3>
-                <span class="sub">每场 xG 进球 − 每场 xG 失球</span>
-              </div>
-              <div id="teamRank"></div>
-            </div>
-          </div>
-          <div class="card team-detail" id="teamDetail"></div>
-        </div>
-      </div>
-
-      <div class="pane" id="pane-model">
-        <div id="modelContent"></div>
-      </div>
-
-      <div class="pane" id="pane-data">
-        <div id="dataContent"></div>
       </div>
     </section>
-  </main>
-  </div>
 
-  <footer>
-    <div class="foot wrap">
-      <div>
-        GoalScope · 球门视角 — 数据：<a href="https://github.com/statsbomb/open-data" target="_blank" rel="noopener">StatsBomb Open Data</a>
-        （非商业研究/数据展示；版权归 StatsBomb 所有）
+    <section class="view" id="view-teams" data-view-panel="teams" hidden>
+      <div class="wide-wrap">
+        <div class="view-heading">
+          <div><h1>球队</h1><p>每场 xG 进攻×防守散点与赛事内百分位；xG 差/场带按比赛 bootstrap 区间。</p></div>
+          <label class="heading-control">赛事<select id="teamComp"></select></label>
+        </div>
+        <div class="teams-grid">
+          <div class="teams-left">
+            <section class="panel">
+              <div class="panel-head"><h2>进攻 × 防守</h2><span>气泡大小 = 比赛场数</span></div>
+              <div id="teamScatter"></div>
+              <div class="legend"><span><i style="background:var(--rust)"></i>xG 差前 5</span><span><i style="background:var(--green-3)"></i>其他</span><span>点击气泡或榜单切换球队</span></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h2>xG 差榜</h2><span>每场 xG − 每场 xGA</span></div>
+              <div id="teamRank"></div>
+            </section>
+          </div>
+          <aside class="panel team-detail" id="teamDetail"></aside>
+        </div>
       </div>
-      <div>
-        <a href="https://github.com/qq3505671095-coder/goalscope" target="_blank" rel="noopener">源代码与复现说明 ↗</a>
-        &nbsp;·&nbsp; 林存哲 · 2026
-      </div>
-    </div>
+    </section>
+
+    <section class="view" id="view-model" data-view-panel="model" hidden>
+      <div class="research-wrap" id="modelContent"></div>
+    </section>
+
+    <section class="view" id="view-data" data-view-panel="data" hidden>
+      <div class="research-wrap" id="dataContent"></div>
+    </section>
+  </main>
+
+  <footer class="gs-footer">
+    <div>GoalScope · 数据：StatsBomb Open Data（Euro 2024 / World Cup 2022）· 非商业研究展示</div>
+    <a href="https://github.com/qq3505671095-coder/goalscope/blob/main/README.md" target="_blank" rel="noopener">复现说明 ↗</a>
   </footer>
 
-  <div id="tooltip" class="tooltip" aria-hidden="true"></div>
-  <div id="printArea"></div>
-  <script src="assets/app.js"></script>
-  <script src="assets/workbench.js"></script>
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+  <script src="assets/scope.js"></script>
 </body>
 </html>

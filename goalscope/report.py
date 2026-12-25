@@ -465,7 +465,7 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     lines = []
     lines.append("# GoalScope：把一次射门拆成 360 度\n")
     lines.append("**欧洲杯 2024 × 世界杯 2022｜自建 xG、360° 防守站位消融与比赛/球员/球队分析**\n")
-    lines.append(f"生成日期：{meta['generatedAt']} · 在线看板：https://qq3505671095-coder.github.io/goalscope/\n")
+    lines.append(f"生成日期：{meta['generatedAt']} · 在线工作台：https://qq3505671095-coder.github.io/goalscope/\n")
     lines.append("## 一页摘要\n")
     for ins in insights:
         lines.append(f"- **{ins['title']}**：{ins['body']}")
@@ -558,7 +558,7 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     for r in worst_finish.itertuples():
         lines.append(f"| {short_name(r.player)} | {TEAM_CN.get(r.team, r.team)} | {int(r.shots)} | {int(r.goals)} | {r.xg:.2f} | {r.xg - r.goals:+.2f} |")
     lines.append("\n> 终结超额在少量射门上噪声很大，这张表只能作为“下一次内容选题/球探讨论”的线索，不能直接推断球员真实终结能力。\n")
-    lines.append("## 5. 产品：在线看板能做什么\n")
+    lines.append("## 5. 产品：在线研究工作台能做什么\n")
     lines.append(
         "1. **比赛复盘**：选赛事与比赛，查看自动生成的中文简报、双方射门图（圆大小 = xG、实心 = 进球）、累计 xG 曲线与关键数据对比；可打印/导出 PDF。\n"
         "2. **球员球探**：按赛事/球队/分钟筛选与多种指标排序；点击球员查看个人射门图、xG/xA/SCA/每 90、bootstrap 95% CI、同赛事同位置百分位、相似球员与两球员对比；可打印球探报告。\n"
@@ -587,24 +587,26 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         "```\n"
         "\n原始 JSON 约 350MB，保存在 `data/raw/`（已 gitignore）；处理后的 CSV 与看板 JSON 可复现。\n"
     )
-    lines.append("---\n数据：StatsBomb Open Data · 分析、建模、看板与报告：林存哲 / GoalScope\n")
+    lines.append("---\n数据：StatsBomb Open Data · 分析、建模、工作台与报告：林存哲 / GoalScope\n")
     (REPORTS / "analysis_report.md").write_text("\n".join(lines), encoding="utf-8")
 
     # README (kept in sync with numbers)
     best_p = players[players["minutes"] >= 270].sort_values("xg_xa_p90", ascending=False).iloc[0]
     readme = []
-    readme.append("# GoalScope · 足球机会质量与 360° 防守分析\n")
-    readme.append("> 在距离、角度与射门情境之外，360° 防守站位究竟多解释了多少？这是一个基于公开数据的可复现预测研究，不是球员能力排行榜。\n")
+    readme.append("# GoalScope · 比赛与球探研究台\n")
+    readme.append("> 用 StatsBomb 欧洲杯 2024 与世界杯 2022 的 115 场比赛，读比赛简报、看射门图、做球员球探，并把 xG 模型的增量证据讲清楚。\n")
     readme.append(
-        "- 在线看板：https://qq3505671095-coder.github.io/goalscope/\n"
+        "- 在线工具：https://qq3505671095-coder.github.io/goalscope/\n"
         "- 代码仓库：https://github.com/qq3505671095-coder/goalscope\n"
     )
-    readme.append("## 是什么 / 不是什么\n")
+    readme.append("## 工具做什么\n")
     readme.append(
-        "**这是**一个检验 360° 防守站位是否改善 xG 预测的研究项目，附带比赛复盘与不确定的球探视图。"
-        "**这不是**通用足球驾驶舱、球员确定排名或“防守站位导致进球概率变化”的因果实验。\n"
+        "- **比赛研究**：左侧比赛索引 + 右侧比赛简报；支持赛事切换、比赛搜索、射门图、累计 xG、关键事实对比和射门明细筛选；可打印/导出比赛简报。\n"
+        "- **球探**：按赛事、球队、位置、分钟门槛、指标排序和文本搜索找球员；打开球探档案看个人射门图、每 90 指标、同赛事同位置百分位、相似球员和两球员对比；可打印球探报告。\n"
+        "- **球队**：每场 xG 进攻×防守散点、xG 差榜、赛事内百分位雷达与按比赛 bootstrap 区间。\n"
+        "- **模型证据 / 数据口径**：把 xG 模型、360° 消融、校准、外部验证、赔率比、数据质量与 SQL 查询放在可查页面。\n"
     )
-    readme.append("## 研究范围与证据状态\n")
+    readme.append("## 证据范围与核心结果\n")
     readme.append(
         "证据范围：欧洲杯 2024 + 世界杯 2022，共 115 场比赛、422,561 条事件、2,769 次射门。"
         "项目从原始事件流重建比赛/球员/球队数据集，自建透明 xG 模型，并用 StatsBomb 360° 定格帧研究"
@@ -616,7 +618,7 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
     readme.append(f"- **360° 增量**：相对情境模型 log loss Δ {d360['delta']:.4f}，按比赛配对 bootstrap 95% CI [{d360['ci_low']:.4f}, {d360['ci_high']:.4f}]；Brier {cv['context']['brier']:.4f} → {cv['full_360']['brier']:.4f}（CI 跨 0，证据较弱）。\n")
     readme.append(f"- **与 StatsBomb xG 的差距**：自建最佳 {cv['full_360']['log_loss']:.4f} vs StatsBomb {sb['log_loss']:.4f}（参考基准，非同类交叉验证）；外部跨赛事验证方向一致（见报告）。\n")
     readme.append(f"- **球员/球队洞察**：{short_name(best_p['player'])} 每 90 分钟 xG+xA {best_p['xg_xa_p90']:.2f}（≥270 分钟）居首；欧洲杯 xG 差第一是葡萄牙（+{euro_top['xg_diff_pm']:.2f}/场），冠军西班牙 +{euro[euro['team'] == 'Spain']['xg_diff_pm'].iloc[0]:.2f}/场。\n")
-    readme.append("## 交互证据页面\n")
+    readme.append("## 工作台入口\n")
     readme.append(
         "- **比赛复盘**：射门图（圆大小 = xG、实心 = 进球）、累计 xG 曲线、射门/大机会/传球数据对比。\n"
         "- **自动比赛简报**：每场自动生成中文述评（结果 vs xG、大机会、最高质量射门、xG+xA 最高球员），支持浏览器打印/导出 PDF。\n"
@@ -625,7 +627,13 @@ def _write_report(meta, insights, matches, players, teams, metrics, effects):
         "- **模型方法**：交叉验证/外部验证表、360 消融、校准曲线、赔率比与局限说明。\n"
         "- **数据口径**：12 项数据质量对账、指标定义与 15 条 DuckDB SQL 校验结果。\n"
     )
-    readme.append("![GoalScope 看板截图](docs/screenshot.png)\n")
+    readme.append("![GoalScope 比赛与球探研究台截图](docs/screenshot.png)\n")
+    readme.append("## 文档与术语\n")
+    readme.append(
+        "- [GLOSSARY.md](GLOSSARY.md)：xG、xA、SCA、360° Context、百分位池与球探术语。\n"
+        "- [docs/adr/0001-match-cluster-uncertainty.md](docs/adr/0001-match-cluster-uncertainty.md)：按比赛簇做 bootstrap 的原因。\n"
+        "- [docs/adr/0002-match-first-research-workbench.md](docs/adr/0002-match-first-research-workbench.md)：比赛优先的研究工作台与领域内搜索。\n"
+    )
     readme.append("## 快速开始\n")
     readme.append(
         "```powershell\npy -3 -m pip install -r requirements.txt\n"
@@ -695,8 +703,6 @@ def meta_short(key):
 def build_report_and_site():
     matches, shots, players, teams, tm, pm, diagnostics, metrics, effects = _load()
     meta, insights = _write_site_data(matches, shots, players, teams, tm, pm, diagnostics, metrics, effects)
-    from .search_index import write_search_index
-    write_search_index(DOCS / "data")
     _write_report(meta, insights, matches, players, teams, metrics, effects)
     sizes = {p.name: round(p.stat().st_size / 1024, 1) for p in sorted((DOCS / "data").glob("*.json"))}
     print("site data (KB):", json.dumps(sizes, ensure_ascii=False))

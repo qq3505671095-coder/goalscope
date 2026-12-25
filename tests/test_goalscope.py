@@ -123,24 +123,23 @@ class DataInvariantTests(unittest.TestCase):
         self.assertTrue(all(c["ok"] for c in dq["checks"]))
         self.assertEqual(dq["sql"]["queryCount"], 15)
 
-    def test_decision_first_dashboard_contract(self):
+    def test_research_workbench_contract(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-        css = (ROOT / "docs" / "assets" / "workbench.css").read_text(encoding="utf-8")
-        self.assertIn('class="decision-shell"', html)
-        self.assertIn("Brier 改善的区间跨过 0", html)
-        self.assertIn("assets/workbench.css", html)
-        self.assertIn("assets/workbench.js", html)
-        self.assertIn('class="wb-sidebar"', html)
-        self.assertIn(".hero, .stats, .highlights { display: none !important; }", css)
-        search = json.loads((ROOT / "docs" / "data" / "search-index.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(search["total"], 1300)
-        self.assertIn("goalscope:player:euro2024:8966", {row["id"] for row in search["records"]})
-        from goalscope.search_index import build_records
-        self.assertEqual(len(build_records(ROOT / "docs" / "data")), search["total"])
+        js = (ROOT / "docs" / "assets" / "scope.js").read_text(encoding="utf-8")
+        for text in ["比赛与球探研究台", "比赛研究", "球探", "模型证据", "matchList", "playerDossier", "assets/scope.css"]:
+            self.assertIn(text, html)
+        self.assertIn("assets/scope.js", html)
+        self.assertNotIn("decision-shell", html)
+        self.assertNotIn("workbench.css", html)
+        self.assertNotIn("workbench.js", html)
+        self.assertNotIn("Ctrl K", html)
         self.assertNotIn("DECISION_BRIEF.md", html)
         self.assertNotIn("portfolio.github.io", html)
-        self.assertTrue((ROOT / "DECISION_BRIEF.md").exists())
+        for text in ["match_shots", "player_shots", "playerDossier", "compareSelect", "data-print", "printSheet"]:
+            self.assertIn(text, js)
+        self.assertNotIn("search-index.json", js)
         self.assertTrue((ROOT / "GLOSSARY.md").exists())
+        self.assertTrue((ROOT / "docs" / "adr" / "0002-match-first-research-workbench.md").exists())
 
     def test_player_match_reconciliation(self):
         self.assertEqual(len(self.pm), 3584)
