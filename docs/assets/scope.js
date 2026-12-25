@@ -160,20 +160,20 @@
     match.innerHTML = list
       .map(
         (item) =>
-          `<option value="${item.id}">${item.date.slice(5)} · ${stageCn(item.stage)} · ${esc(item.hc)} ${item.hs}–${item.as} ${esc(item.ac)}</option>`
+          `<option value="${item.id}">${item.date.slice(5)}，${stageCn(item.stage)}，${esc(item.hc)} ${item.hs}–${item.as} ${esc(item.ac)}</option>`
       )
       .join("");
     match.value = String(state.matchId);
   }
   function renderMatchList() {
     const list = filteredMatches();
-    $("#matchCount").textContent = `${list.length} 场 · ${COMP_CN[state.matchComp]}`;
+    $("#matchCount").textContent = `${list.length} 场，${COMP_CN[state.matchComp]}`;
     $("#matchList").innerHTML = list
       .map(
         (match) => `<button type="button" class="match-item ${match.id === state.matchId ? "selected" : ""}" data-match-id="${match.id}">
-          <span class="m-stage">${esc(match.date)} · ${esc(stageCn(match.stage))}</span>
+          <span class="m-stage">${esc(match.date)}，${esc(stageCn(match.stage))}</span>
           <strong><span>${esc(match.hc)} <em>vs</em> ${esc(match.ac)}</span><b>${match.hs}–${match.as}</b></strong>
-          <small>xG ${num(match.hx, 2)} – ${num(match.ax, 2)}${match.stadium ? ` · ${esc(match.stadium)}` : ""}</small>
+          <small>xG ${num(match.hx, 2)} – ${num(match.ax, 2)}${match.stadium ? `，${esc(match.stadium)}` : ""}</small>
         </button>`
       )
       .join("") || '<p class="small-note">没有匹配的比赛。</p>';
@@ -261,7 +261,7 @@
       <div class="xg-line"><span>期望进球 xG</span><b>${num(data.hx, 2)}</b><span>–</span><b>${num(data.ax, 2)}</b><span class="diff">差 ${signed(data.hx - data.ax, 2)}</span></div>`;
 
     $("#matchBrief").innerHTML = brief
-      ? `<div class="brief-meta"><span class="brief-tag">${esc(brief.tag)}</span><span class="source">自动比赛简报 · 基于比赛事件与 xG</span></div>
+      ? `<div class="brief-meta"><span class="brief-tag">${esc(brief.tag)}</span><span class="source">自动比赛简报，基于比赛事件与 xG</span></div>
          <h1>${esc(brief.headline)}</h1>
          <p>${esc(brief.body)}</p>
          <ul>${(brief.bullets || []).map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
@@ -279,7 +279,7 @@
       <div class="fact-block">
         <span class="fact-label">结果相对 xG</span>
         <div class="fact-number">${signed((data.hs - data.as) - (data.hx - data.ax), 2)}</div>
-        <div class="fact-sub">净胜球差减去 xG 差 · 正值代表实际比分比机会质量更偏向主队</div>
+        <div class="fact-sub">净胜球差减去 xG 差，正值代表实际比分比机会质量更偏向主队</div>
       </div>
       <div class="fact-block">
         <span class="fact-label">关键对比</span>
@@ -299,7 +299,7 @@
     renderMatchVisuals();
     $("#matchRace").innerHTML = raceSVG(data);
     const last = data.cum?.[data.cum.length - 1];
-    $("#raceSub").textContent = last ? `全场累计 · 终值 ${num(last[1], 2)} – ${num(last[2], 2)}` : "";
+    $("#raceSub").textContent = last ? `全场累计，终值 ${num(last[1], 2)} – ${num(last[2], 2)}` : "";
   }
 
   function renderMatchVisuals() {
@@ -317,7 +317,7 @@
       <span><i style="background:#2f7d83"></i>${esc(data.ac)} ${data.as}</span>
       <span><i class="hollow"></i>未进</span>
       <span><i class="ring"></i>进球</span>
-      <span>圆面积随 xG 增大 · 点按查看细节</span>`;
+      <span>圆面积随 xG 增大，点按查看细节</span>`;
     const rows = shots
       .slice()
       .sort((a, b) => a.t - b.t)
@@ -984,7 +984,7 @@
     const brierCross = brierDelta.ci_low < 0 && brierDelta.ci_high > 0;
     $("#modelContent").innerHTML = `
       <div class="research-head">
-        <div class="kicker">预测研究 · StatsBomb 360°</div>
+        <div class="kicker">预测研究：StatsBomb 360°</div>
         <h1>360° 防守站位，增加了多少 xG 信息？</h1>
         <p>在距离、角度与射门情境之外，加入射门锥内防守者、最近防守人和门将位置，是否改善进球概率预测？这是条件预测增量，不是“站位导致进球”的因果效应。</p>
       </div>
@@ -995,7 +995,7 @@
       </div>
       <div class="model-grid">
         <section class="model-panel">
-          <div class="panel-head"><h2>三档模型</h2><span>5 折 OOF · 越低越好</span></div>
+          <div class="panel-head"><h2>三档模型</h2><span>5 折 OOF，越低越好</span></div>
           <div class="panel-body">${modelTable(model)}<div class="chart-scroll" style="margin-top:10px">${loglossBarsSVG(model)}</div><p class="dossier-note">GBDT 在本样本上比逻辑回归更差（log loss ${num(hgb.log_loss, 4)}），因此主模型采用逻辑回归。StatsBomb xG 是专有模型、在同一批射门上直接评估，只作行业标尺，不声称超越。</p></div>
         </section>
         <section class="model-panel">
@@ -1003,7 +1003,7 @@
           <div class="panel-body"><div class="chart-scroll">${deltaSVG(delta.log_loss)}</div><p class="dossier-note">负值 = 加入 360° 后损失更低。点估计 ${num(delta.log_loss.delta, 4)}，95% CI [${num(delta.log_loss.ci_low, 4)}, ${num(delta.log_loss.ci_high, 4)}]；Brier 改善为 ${num(brierDelta.delta, 4)}，其区间 ${brierCross ? "跨 0" : "不跨 0"}。</p></div>
         </section>
         <section class="model-panel">
-          <div class="panel-head"><h2>校准曲线</h2><span>10 个分位箱 · 虚线为完美校准</span></div>
+          <div class="panel-head"><h2>校准曲线</h2><span>10 个分位箱，虚线为完美校准</span></div>
           <div class="panel-body"><div class="chart-scroll">${calibrationSVG(model)}</div><div class="legend" style="padding:0;margin-top:6px"><span><i style="background:#c5522c"></i>Logistic · 360</span><span><i style="background:#2f7d83"></i>GBDT · 360</span><span><i style="background:#ae8737"></i>StatsBomb xG</span></div></div>
         </section>
         <section class="model-panel">
@@ -1013,7 +1013,7 @@
       </div>
       <div class="model-grid">
         <section class="model-panel">
-          <div class="panel-head"><h2>哪些因素改变进球赔率</h2><span>逻辑回归 OR · 条件相关，不是因果</span></div>
+          <div class="panel-head"><h2>哪些因素改变进球赔率</h2><span>逻辑回归 OR，条件相关，不是因果</span></div>
           <div class="panel-body"><div class="chart-scroll">${effectsSVG(model)}</div><p class="dossier-note">OR &gt; 1 表示提高进球赔率；360 变量与射门结果在同时点测量，不能把“门将离门线更远”解释成出击导致丢球。</p></div>
         </section>
         <section class="model-panel">
