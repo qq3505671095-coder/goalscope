@@ -135,7 +135,7 @@ class DataInvariantTests(unittest.TestCase):
         self.assertNotIn("Ctrl K", html)
         self.assertNotIn("DECISION_BRIEF.md", html)
         self.assertNotIn("portfolio.github.io", html)
-        for text in ["match_shots", "player_shots", "playerDossier", "compareSelect", "data-print", "printSheet"]:
+        for text in ["match_shots", "player_shots", "playerDossier", "compareSelect", "data-print", "printSheet", "goalscope.watchlist.v1", "renderSliceAndComparePanels", "buildShareHash"]:
             self.assertIn(text, js)
         self.assertNotIn("search-index.json", js)
         self.assertTrue((ROOT / "GLOSSARY.md").exists())
@@ -165,6 +165,10 @@ class DataInvariantTests(unittest.TestCase):
         self.assertGreater(spain["ciHigh"], spain["xGDiffPm"])
         checks = json.loads((ROOT / "reports" / "sql_checks.json").read_text(encoding="utf-8"))
         self.assertEqual(len(checks), 15)
+        model = json.loads((docs / "model.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(model["slice_diagnostics"]), 14)
+        self.assertTrue(any(r["slice"] == "头球" for r in model["slice_diagnostics"]))
+        self.assertEqual(len(model["model_comparison"]), 6)
 
 
 if __name__ == "__main__":

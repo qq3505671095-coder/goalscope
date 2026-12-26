@@ -7,6 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
@@ -90,10 +91,10 @@ def _make_preprocessor(blocks, sparse=True):
     return ColumnTransformer(transformers=transformers, remainder="drop", sparse_threshold=0.3)
 
 
-def _make_pipeline(kind="logistic", blocks=None):
+def _make_pipeline(kind="logistic", blocks=None, c_value=1.0):
     if kind == "logistic":
         prep = _make_preprocessor(blocks, sparse=True)
-        model = LogisticRegression(C=1.0, max_iter=5000, solver="lbfgs")
+        model = LogisticRegression(C=c_value, max_iter=5000, solver="lbfgs")
     elif kind == "hgb":
         prep = _make_preprocessor(blocks, sparse=False)
         model = HistGradientBoostingClassifier(
@@ -105,6 +106,18 @@ def _make_pipeline(kind="logistic", blocks=None):
             early_stopping=False,
             random_state=42,
         )
+    elif kind == "hgb_calibrated":
+        prep = _make_preprocessor(blocks, sparse=False)
+        base = HistGradientBoostingClassifier(
+            max_iter=200,
+            learning_rate=0.04,
+            max_leaf_nodes=11,
+            min_samples_leaf=50,
+            l2_regularization=3.0,
+            early_stopping=False,
+            random_state=42,
+        )
+        model = CalibratedClassifierCV(base, method="sigmoid", cv=3)
     else:
         raise ValueError(kind)
     return Pipeline([("prep", prep), ("model", model)])
@@ -144,13 +157,64 @@ def evaluate(y, p):
     }
 
 
-def _cv_predictions(df, blocks, kind, splits):
+def _cv_predictions(df, blocks, kind, splits, c_value=1.0):
     oof = np.zeros(len(df))
     for tr, va in splits:
-        pipe = _make_pipeline(kind, blocks)
+        pipe = _make_pipeline(kind, blocks, c_value=c_value)
         pipe.fit(df.iloc[tr], df.iloc[tr]["is_goal"].astype(int))
         oof[va] = pipe.predict_proba(df.iloc[va])[:, 1]
     return oof
+
+
+def _slice_diagnostics(df, y, p_new, p_old, groups, n_boot=2000, seed=42):
+    """Compare full_360 vs context across interpretable tactical shot slices."""
+    defs = [
+        ("distance_zone", "射门距离", "近门（<12m）", df["distance"] < 12),
+        ("distance_zone", "射门距离", "中距离（12–18m）", (df["distance"] >= 12) & (df["distance"] < 18)),
+        ("distance_zone", "射门距离", "禁区外（≥18m）", df["distance"] >= 18),
+        ("cone_crowding", "射门锥防守人数", "空位（0人）", df["defenders_in_cone"].fillna(0) == 0),
+        ("cone_crowding", "射门锥防守人数", "常规阻挡（1–2人）", df["defenders_in_cone"].fillna(0).between(1, 2)),
+        ("cone_crowding", "射门锥防守人数", "密集封堵（≥3人）", df["defenders_in_cone"].fillna(0) >= 3),
+        ("keeper_line", "门将站位", "门线附近（<2.5m）", df["gk_off_line"].fillna(99) < 2.5),
+        ("keeper_line", "门将站位", "出击前压（≥2.5m）", (df["gk_off_line"].notna()) & (df["gk_off_line"] >= 2.5)),
+        ("pressure", "受迫状态", "无压迫", df["under_pressure"].astype(int) == 0),
+        ("pressure", "受迫状态", "受迫射门", df["under_pressure"].astype(int) == 1),
+        ("body_group", "射门部位", "脚射（左右脚）", df["body_part"].isin(["Right Foot", "Left Foot"])),
+        ("body_group", "射门部位", "头球", df["body_part"] == "Head"),
+        ("one_on_one", "机会类型", "普通射门", df["one_on_one"].astype(int) == 0),
+        ("one_on_one", "机会类型", "单刀（1v1）", df["one_on_one"].astype(int) == 1),
+    ]
+    rows = []
+    for dim, dim_label, label, mask in defs:
+        idx = np.asarray(mask, dtype=bool)
+        n_s = int(idx.sum())
+        if n_s < 25:
+            continue
+        ys = y[idx]
+        ns_new = p_new[idx]
+        ns_old = p_old[idx]
+        gs = groups[idx]
+        m_new = evaluate(ys, ns_new)
+        m_old = evaluate(ys, ns_old)
+        delta = _bootstrap_delta(ys, ns_new, ns_old, gs, n_boot=n_boot, seed=seed)
+        rows.append(
+            {
+                "dimension": dim,
+                "dimension_label": dim_label,
+                "slice": label,
+                "n": n_s,
+                "goals": int(ys.sum()),
+                "goal_rate": round(float(ys.mean()), 4),
+                "matches": int(len(np.unique(gs))),
+                "context_log_loss": m_old["log_loss"],
+                "full_360_log_loss": m_new["log_loss"],
+                "context_brier": m_old["brier"],
+                "full_360_brier": m_new["brier"],
+                "delta_log_loss": delta["log_loss"],
+                "delta_brier": delta["brier"],
+            }
+        )
+    return rows
 
 
 def _bootstrap_delta(y, new_p, old_p, groups, n_boot, seed=42):
@@ -297,6 +361,58 @@ def run_models():
         results["deltas"][label]["new"] = new_col
         results["deltas"][label]["old"] = old_col
         results["deltas"][label]["note"] = "delta = new - old; negative is better"
+
+    # Regularization & calibrated tree comparison on the exact same 5-fold splits
+    model_comparison = []
+    for c_val in (0.1, 0.3, 1.0, 3.0):
+        oof_c = _cv_predictions(df, SPECS["full_360"], "logistic", splits, c_value=c_val)
+        met = evaluate(y, oof_c)
+        dlt = _bootstrap_delta(y, oof_c, predictions["logistic_context"], groups, cfg["bootstrap_reps"], seed=cfg["random_state"])
+        model_comparison.append(
+            {
+                "id": f"logistic_360_c{c_val}",
+                "label": f"逻辑回归 + 360°（C={c_val}）",
+                "family": "logistic",
+                "c": c_val,
+                "is_baseline": abs(c_val - 1.0) < 1e-9,
+                **met,
+                "delta_ll_vs_context": dlt["log_loss"],
+                "delta_brier_vs_context": dlt["brier"],
+            }
+        )
+    for label_id, label_cn, kind in (
+        ("hgb_360_raw", "GBDT + 360°（原始）", "hgb"),
+        ("hgb_360_calibrated", "GBDT + 360°（正则+Sigmoid校准）", "hgb_calibrated"),
+    ):
+        oof_t = predictions["hgb_full_360"].to_numpy() if kind == "hgb" else _cv_predictions(df, SPECS["full_360"], kind, splits)
+        if kind == "hgb_calibrated":
+            predictions["hgb_calibrated_full_360"] = oof_t
+        met = evaluate(y, oof_t)
+        dlt = _bootstrap_delta(y, oof_t, predictions["logistic_context"], groups, cfg["bootstrap_reps"], seed=cfg["random_state"])
+        model_comparison.append(
+            {
+                "id": label_id,
+                "label": label_cn,
+                "family": kind,
+                "c": None,
+                "is_baseline": False,
+                **met,
+                "delta_ll_vs_context": dlt["log_loss"],
+                "delta_brier_vs_context": dlt["brier"],
+            }
+        )
+    results["model_comparison"] = sorted(model_comparison, key=lambda r: r["log_loss"])
+
+    # Tactical slice diagnostics explaining where 360° helps (and where Brier CI crosses 0)
+    results["slice_diagnostics"] = _slice_diagnostics(
+        df,
+        y,
+        predictions["logistic_full_360"].to_numpy(),
+        predictions["logistic_context"].to_numpy(),
+        groups,
+        n_boot=cfg["bootstrap_reps"],
+        seed=cfg["random_state"],
+    )
 
     # Calibration curves for the main candidates
     calib = [

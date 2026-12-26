@@ -22,3 +22,7 @@ jobs:
         run: python -m goalscope sql
       - name: Rebuild site data and report from committed processed data
         run: python -m goalscope report
+      - name: Verify generated artifacts match committed outputs
+        run: |
+          git diff --stat
+          git diff --exit-code -- README.md reports docs/data

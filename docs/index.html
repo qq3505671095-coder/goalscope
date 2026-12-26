@@ -96,7 +96,11 @@
       <div class="wide-wrap">
         <div class="view-heading">
           <div><h1>球探</h1><p>同赛事、同位置百分位与相似球员；每 90 产出带按比赛 bootstrap 区间。它是讨论素材，不是能力排名。</p></div>
+          <div class="heading-actions">
+            <button type="button" class="print-btn no-print" id="copyPlayerLinkBtn">复制分享链接</button>
+          </div>
         </div>
+        <section class="panel watchlist-bar no-print" id="watchlistBar" aria-label="球探关注清单"></section>
         <div class="toolbar" id="playerToolbar">
           <label class="search-field"><span>搜索</span><input id="playerSearch" type="search" placeholder="球员、球队、位置" autocomplete="off"></label>
           <label><span>赛事</span><select id="playerComp"></select></label>
@@ -131,7 +135,10 @@
       <div class="wide-wrap">
         <div class="view-heading">
           <div><h1>球队</h1><p>每场 xG 进攻×防守散点与赛事内百分位；xG 差/场带按比赛 bootstrap 区间。</p></div>
-          <label class="heading-control">赛事<select id="teamComp"></select></label>
+          <div class="heading-actions">
+            <button type="button" class="print-btn no-print" id="copyTeamLinkBtn">复制分享链接</button>
+            <label class="heading-control">赛事<select id="teamComp"></select></label>
+          </div>
         </div>
         <div class="teams-grid">
           <div class="teams-left">

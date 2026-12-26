@@ -12,7 +12,7 @@
     Final: "决赛",
     "3rd Place Final": "季军赛",
   };
-  const BODY_CN = { "Right Foot": "右脚", "Left Foot": "左脚", Header: "头球", Other: "其他", Penalty: "点球" };
+  const BODY_CN = { "Right Foot": "右脚", "Left Foot": "左脚", Head: "头球", Header: "头球", Other: "其他", Penalty: "点球" };
   const PLAYER_PAGE_SIZE = 50;
   let uid = 0;
 
@@ -42,7 +42,159 @@
     playerPage: 1,
     teamComp: "euro2024",
     team: "Spain",
+    watchlist: [],
   };
+  const WATCHLIST_KEY = "goalscope.watchlist.v1";
+  const VALID_VIEWS = ["matches", "players", "teams", "model", "data"];
+
+  function loadWatchlist() {
+    try {
+      const raw = localStorage.getItem(WATCHLIST_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((item) => item && typeof item.id === "string");
+    } catch {
+      return [];
+    }
+  }
+  function saveWatchlist() {
+    try {
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(state.watchlist));
+    } catch {
+      // Ignore storage quota errors in restricted browsers.
+    }
+  }
+  function isWatched(playerId) {
+    return state.watchlist.some((item) => item.id === playerId);
+  }
+  function toggleWatch(player) {
+    if (!player) return;
+    if (isWatched(player.id)) {
+      state.watchlist = state.watchlist.filter((item) => item.id !== player.id);
+    } else {
+      state.watchlist.unshift({
+        id: player.id,
+        comp: player.comp,
+        name: player.name,
+        teamCn: player.teamCn || player.team,
+        pos: player.pos || "",
+        note: "",
+        addedAt: new Date().toISOString().slice(0, 10),
+      });
+    }
+    saveWatchlist();
+    renderWatchlistBar();
+    renderPlayerDossier();
+  }
+  function flashBtn(button, label) {
+    if (!button) return;
+    if (!button.dataset.origLabel) button.dataset.origLabel = button.textContent;
+    button.textContent = label;
+    clearTimeout(button._flashTimer);
+    button._flashTimer = setTimeout(() => { button.textContent = button.dataset.origLabel; }, 1600);
+  }
+  function downloadJson(filename, payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+  function parseHash() {
+    const raw = location.hash.replace(/^#\/?/, "");
+    const [viewPart, queryPart] = raw.split("?");
+    const view = VALID_VIEWS.includes(viewPart) ? viewPart : "matches";
+    const params = new URLSearchParams(queryPart || "");
+    return { view, params };
+  }
+  function buildShareHash(view = state.view) {
+    const params = new URLSearchParams();
+    if (view === "matches") {
+      if (state.matchComp) params.set("comp", state.matchComp);
+      if (state.matchId) params.set("match", String(state.matchId));
+    } else if (view === "players") {
+      if (state.playerComp) params.set("comp", state.playerComp);
+      if (state.playerId) params.set("player", state.playerId);
+      if (state.compareId) params.set("compare", state.compareId);
+    } else if (view === "teams") {
+      if (state.teamComp) params.set("comp", state.teamComp);
+      if (state.team) params.set("team", state.team);
+    }
+    const qs = params.toString();
+    return `#${view}${qs ? `?${qs}` : ""}`;
+  }
+  function syncHash() {
+    history.replaceState(null, "", buildShareHash(state.view));
+  }
+  function applyHashState() {
+    const { view, params } = parseHash();
+    const comp = params.get("comp");
+    if (view === "matches") {
+      const mid = Number(params.get("match"));
+      const m = Number.isFinite(mid) ? state.matches.find((item) => item.id === mid) : null;
+      if (m) {
+        state.matchComp = m.comp;
+        state.matchId = m.id;
+      } else if (comp && COMP_CN[comp]) {
+        state.matchComp = comp;
+        state.matchId = defaultMatch(comp).id;
+      }
+    } else if (view === "players") {
+      if (comp && COMP_CN[comp]) state.playerComp = comp;
+      const pid = params.get("player");
+      if (pid && state.players.some((p) => p.id === pid)) {
+        const p = state.players.find((item) => item.id === pid);
+        state.playerComp = p.comp;
+        state.playerId = p.id;
+        if (Number(p.min || 0) < 270) state.minMinutes = false;
+      }
+      const cid = params.get("compare");
+      if (cid && state.players.some((p) => p.id === cid && p.comp === state.playerComp)) {
+        state.compareId = cid;
+      }
+    } else if (view === "teams") {
+      if (comp && COMP_CN[comp]) state.teamComp = comp;
+      const tm = params.get("team");
+      if (tm && state.teams.some((t) => t.comp === state.teamComp && t.team === tm)) {
+        state.team = tm;
+      }
+    }
+    return view;
+  }
+  async function copyShareLink(button, view = state.view) {
+    const url = `${location.origin}${location.pathname}${buildShareHash(view)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      flashBtn(button, "已复制链接");
+    } catch {
+      window.prompt("复制以下链接：", url);
+    }
+  }
+  function renderWatchlistBar() {
+    const bar = $("#watchlistBar");
+    if (!bar) return;
+    const chips = state.watchlist
+      .map(
+        (item) =>
+          `<span class="watch-chip"><button type="button" class="watch-jump" data-watch-jump="${esc(item.id)}">${esc(item.name)}<small>${esc(item.teamCn || "")}</small></button><button type="button" class="watch-del" data-watch-del="${esc(item.id)}" aria-label="移除 ${esc(item.name)}">×</button></span>`
+      )
+      .join("");
+    bar.innerHTML = `
+      <div class="watch-row">
+        <div class="watch-head"><strong>关注清单</strong><span class="watch-count">${state.watchlist.length} 人</span></div>
+        <div class="watch-chips">${chips || '<span class="small-note">在右侧球探档案点「加入关注清单」，本地保存后可导出 JSON 与团队共享。</span>'}</div>
+        <div class="watch-actions">
+          <button type="button" class="print-btn" id="exportWatchlistBtn">导出 JSON</button>
+          <label class="print-btn file-label">导入 JSON<input type="file" id="importWatchlistInput" accept="application/json,.json" hidden></label>
+          ${state.watchlist.length ? '<button type="button" class="print-btn" id="clearWatchlistBtn">清空</button>' : ""}
+        </div>
+      </div>`;
+  }
 
   const esc = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -251,7 +403,10 @@
     $("#matchHero").innerHTML = `
       <div class="match-hero-top">
         <span class="match-kicker">比赛简报</span>
-        <button class="print-btn no-print" type="button" data-print="match">打印 / 导出 PDF</button>
+        <div class="heading-actions no-print">
+          <button class="print-btn" type="button" id="copyMatchLinkBtn">复制链接</button>
+          <button class="print-btn" type="button" data-print="match">打印 / 导出 PDF</button>
+        </div>
       </div>
       <div class="scoreline">
         <div class="score-team"><b>${esc(data.hc)}</b><span>${esc(data.h)}</span></div>
@@ -621,14 +776,20 @@
         return `<tr><td>${esc(label)}</td><td class="${leftClass}">${left == null ? "—" : num(left, digits)}</td><td class="${rightClass}">${right == null ? "—" : num(right, digits)}</td></tr>`;
       })
       .join("");
+    const watchEntry = state.watchlist.find((item) => item.id === player.id);
+    const watched = Boolean(watchEntry);
     node.innerHTML = `
       <div class="dossier-head">
         <div>
           <h2>${esc(player.name)}</h2>
           <div class="dossier-meta">${esc(COMP_CN[player.comp])} · ${esc(player.teamCn || player.team)} · ${esc(player.pos || "")}${player.position ? `（${esc(player.position)}）` : ""} · ${player.mp} 场 / ${num(player.min, 0)} 分钟</div>
         </div>
-        <button class="print-btn no-print" type="button" data-print="player">打印球探报告</button>
+        <div class="heading-actions no-print">
+          <button class="print-btn ${watched ? "is-watched" : ""}" type="button" data-watch-toggle="${esc(player.id)}">${watched ? "已关注" : "加入关注清单"}</button>
+          <button class="print-btn" type="button" data-print="player">打印球探报告</button>
+        </div>
       </div>
+      ${watched ? `<div class="watch-note-box no-print"><label for="watchNoteInput">关注备注（仅存本机，可随 JSON 导出）</label><input id="watchNoteInput" type="text" data-watch-note="${esc(player.id)}" placeholder="例如：右肋接应、待观察对强队压迫" value="${esc(watchEntry.note || "")}"></div>` : ""}
       <div class="metric-strip">
         <div class="metric-cell"><b>${num(player.xG90, 2)}</b><span>xG / 90</span></div>
         <div class="metric-cell"><b>${num(player.xA90, 2)}</b><span>xA / 90</span></div>
@@ -956,6 +1117,100 @@
     s += `</svg>`;
     return s;
   }
+  function sliceForestSVG(slices) {
+    if (!slices || !slices.length) return "";
+    const W = 700;
+    const rowH = 30;
+    const T = 26;
+    const L = 190;
+    const R = 70;
+    const H = T + slices.length * rowH + 22;
+    const vals = slices.flatMap((row) => [row.delta_log_loss.ci_low, row.delta_log_loss.ci_high, 0]);
+    const lo = Math.min(-0.02, Math.floor(Math.min(...vals) * 100) / 100 - 0.005);
+    const hi = Math.max(0.01, Math.ceil(Math.max(...vals) * 100) / 100 + 0.005);
+    const x = (value) => L + ((value - lo) / (hi - lo)) * (W - L - R);
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="model-chart slice-forest" role="img" aria-label="360 分场景 Log loss 增量森林图">`;
+    for (let i = 0; i <= 5; i++) {
+      const value = lo + ((hi - lo) * i) / 5;
+      s += `<line x1="${x(value)}" x2="${x(value)}" y1="${T - 6}" y2="${H - 22}" class="grid-line"/>`;
+      s += `<text x="${x(value)}" y="${H - 7}" text-anchor="middle" class="axis-text">${num(value, 3)}</text>`;
+    }
+    s += `<line x1="${x(0)}" x2="${x(0)}" y1="${T - 6}" y2="${H - 22}" stroke="#ae8737" stroke-dasharray="3 4"/>`;
+    slices.forEach((row, index) => {
+      const yy = T + index * rowH + 14;
+      const d = row.delta_log_loss;
+      const crosses = d.ci_low <= 0 && d.ci_high >= 0;
+      const color = crosses ? "#6c7a72" : d.delta < 0 ? "#1d7479" : "#d44f2c";
+      const label = `${row.dimension_label} · ${row.slice}`;
+      const tipHtml = `${esc(label)}<br>n=${row.n}，进球 ${row.goals}<br>Δ log loss ${num(d.delta, 4)} [${num(d.ci_low, 4)}, ${num(d.ci_high, 4)}]<br>Δ Brier ${num(row.delta_brier.delta, 4)} [${num(row.delta_brier.ci_low, 4)}, ${num(row.delta_brier.ci_high, 4)}]`;
+      s += `<text x="${L - 10}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#17221c">${esc(label)}</text>`;
+      s += `<line x1="${x(d.ci_low)}" x2="${x(d.ci_high)}" y1="${yy}" y2="${yy}" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity="0.72" data-tip="${esc(tipHtml)}"/>`;
+      s += `<circle cx="${x(d.delta)}" cy="${yy}" r="4.5" fill="${color}" stroke="#fff" stroke-width="1.2" data-tip="${esc(tipHtml)}"/>`;
+      s += `<text x="${W - R + 6}" y="${yy + 4}" font-size="10.5" font-weight="600" fill="${color}">${num(d.delta, 4)}</text>`;
+    });
+    s += `<text x="${(L + W - R) / 2}" y="14" text-anchor="middle" font-size="10.5" fill="#5e6b63">按比赛配对 bootstrap 95% CI · 负值 = 加入 360° 后 Log loss 更低</text>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  function renderSliceAndComparePanels(model) {
+    const slices = model.slice_diagnostics || [];
+    const compRows = model.model_comparison || [];
+    if (!slices.length && !compRows.length) return "";
+    const sliceTableRows = slices
+      .map((row) => {
+        const ll = row.delta_log_loss;
+        const br = row.delta_brier;
+        const llCross = ll.ci_low <= 0 && ll.ci_high >= 0;
+        const brCross = br.ci_low <= 0 && br.ci_high >= 0;
+        return `<tr>
+          <td>${esc(row.dimension_label)} · <b>${esc(row.slice)}</b></td>
+          <td class="num">${row.n}</td>
+          <td class="num">${row.goals}</td>
+          <td class="num ${llCross ? "" : ll.delta < 0 ? "ok" : "bad"}">${num(ll.delta, 4)} <small>[${num(ll.ci_low, 4)}, ${num(ll.ci_high, 4)}]</small></td>
+          <td class="num ${brCross ? "" : br.delta < 0 ? "ok" : "bad"}">${num(br.delta, 4)} <small>[${num(br.ci_low, 4)}, ${num(br.ci_high, 4)}]</small></td>
+          <td>${llCross && brCross ? "区间均跨 0" : !llCross && brCross ? "仅 LL 排除 0" : !llCross && !brCross ? "LL 与 Brier 均排除 0" : "仅 Brier 排除 0"}</td>
+        </tr>`;
+      })
+      .join("");
+    const compTableRows = compRows
+      .map((row) => {
+        const d = row.delta_ll_vs_context;
+        return `<tr class="${row.is_baseline ? "hl" : ""}">
+          <td>${esc(row.label)}${row.is_baseline ? "（主基线）" : ""}</td>
+          <td class="num">${num(row.log_loss, 4)}</td>
+          <td class="num">${num(row.brier, 4)}</td>
+          <td class="num">${num(row.auc, 3)}</td>
+          <td class="num">${num(row.ece, 4)}</td>
+          <td class="num">${num(row.calibration_slope, 3)}</td>
+          <td class="num">${num(d.delta, 4)} <small>[${num(d.ci_low, 4)}, ${num(d.ci_high, 4)}]</small></td>
+        </tr>`;
+      })
+      .join("");
+    return `
+      ${slices.length ? `<section class="model-panel method-panel">
+        <div class="panel-head"><h2>360° 分场景切片诊断</h2><span>回应“Brier CI 跨 0”：增益集中在哪些射门？</span></div>
+        <div class="panel-body">
+          <div class="chart-scroll">${sliceForestSVG(slices)}</div>
+          <div class="table-scroll" style="margin-top:12px"><table class="model-table">
+            <thead><tr><th>场景切片</th><th class="num">射门</th><th class="num">进球</th><th class="num">Δ Log loss (95% CI)</th><th class="num">Δ Brier (95% CI)</th><th>证据状态</th></tr></thead>
+            <tbody>${sliceTableRows}</tbody>
+          </table></div>
+          <p class="dossier-note">各切片样本量小于全量，置信区间更宽；负值代表 360° 优于情境模型，浅灰点表示 95% CI 跨 0。该诊断用于识别信息来源与样本局限，不是事后挑选显著子集。</p>
+        </div>
+      </section>` : ""}
+      ${compRows.length ? `<section class="model-panel method-panel">
+        <div class="panel-head"><h2>正则化与校准树模型对照</h2><span>同一套 5 折按比赛分组切分</span></div>
+        <div class="panel-body">
+          <div class="table-scroll"><table class="model-table">
+            <thead><tr><th>候选模型</th><th class="num">Log loss</th><th class="num">Brier</th><th class="num">AUC</th><th class="num">ECE</th><th class="num">校准斜率</th><th class="num">Δ LL vs 情境 (95% CI)</th></tr></thead>
+            <tbody>${compTableRows}</tbody>
+          </table></div>
+          <p class="dossier-note">即使对 GBDT 加强正则并做 Sigmoid 校准，其在 2,734 次射门 / 250 球样本上的 CV 表现仍对照于逻辑回归（C=1.0 保留为主基线口径）。</p>
+        </div>
+      </section>` : ""}`;
+  }
+
   function renderModelView() {
     const model = state.model;
     const delta = model.deltas.full_360_vs_context;
@@ -1024,6 +1279,7 @@
           </tbody></table></div><p class="dossier-note">两个方向都呈现“基线 &gt; +情境 &gt; +360°”的排序；跨赛事后与 StatsBomb xG 的差距会扩大，这正是外部验证要暴露的泛化成本。</p></div>
         </section>
       </div>
+      ${renderSliceAndComparePanels(model)}
       <section class="model-panel method-panel">
         <div class="panel-head"><h2>方法与解释边界</h2><span>读数字前先读这里</span></div>
         <div class="panel-body"><ul>
@@ -1097,7 +1353,7 @@
   }
 
   function showView(view, updateHash = true) {
-    if (!["matches", "players", "teams", "model", "data"].includes(view)) return;
+    if (!VALID_VIEWS.includes(view)) return;
     state.view = view;
     $$(".nav-tab").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
     $$(".view").forEach((panel) => {
@@ -1105,9 +1361,9 @@
       panel.hidden = !active;
       panel.classList.toggle("active", active);
     });
-    if (updateHash) history.replaceState(null, "", `#${view}`);
+    if (updateHash) syncHash();
     if (view === "matches") renderMatchView();
-    if (view === "players") renderPlayerList();
+    if (view === "players") { renderWatchlistBar(); renderPlayerList(); }
     if (view === "teams") renderTeamsView();
     if (view === "model") renderModelView();
     if (view === "data") renderDataView();
@@ -1134,10 +1390,10 @@
     );
     $("#matchList").addEventListener("click", (event) => {
       const button = event.target.closest("[data-match-id]");
-      if (button) setMatch(button.dataset.matchId);
+      if (button) { setMatch(button.dataset.matchId); syncHash(); }
     });
-    $("#mobileComp").addEventListener("change", (event) => setMatchComp(event.target.value));
-    $("#mobileMatch").addEventListener("change", (event) => setMatch(event.target.value));
+    $("#mobileComp").addEventListener("change", (event) => { setMatchComp(event.target.value); syncHash(); });
+    $("#mobileMatch").addEventListener("change", (event) => { setMatch(event.target.value); syncHash(); });
     $("#shotFilters").addEventListener("click", (event) => {
       const button = event.target.closest("[data-shot-filter]");
       if (!button) return;
@@ -1186,6 +1442,7 @@
       state.playerId = row.dataset.playerId;
       state.compareId = null;
       renderPlayerList();
+      syncHash();
       if (window.matchMedia("(max-width: 1180px)").matches) {
         $("#playerDossier").scrollIntoView({ block: "start", behavior: "smooth" });
       }
@@ -1198,37 +1455,137 @@
       renderPlayerList();
     });
     $("#playerDossier").addEventListener("click", (event) => {
+      const watchBtn = event.target.closest("[data-watch-toggle]");
+      if (watchBtn) {
+        const player = state.players.find((item) => item.id === watchBtn.dataset.watchToggle);
+        toggleWatch(player);
+        return;
+      }
       const chip = event.target.closest("[data-similar]");
       if (!chip) return;
       state.playerId = chip.dataset.similar;
       state.compareId = null;
       renderPlayerList();
+      syncHash();
       if (window.matchMedia("(max-width: 1180px)").matches) {
         $("#playerDossier").scrollIntoView({ block: "start", behavior: "smooth" });
       }
+    });
+    $("#playerDossier").addEventListener("input", (event) => {
+      if (event.target.id !== "watchNoteInput") return;
+      const entry = state.watchlist.find((item) => item.id === event.target.dataset.watchNote);
+      if (entry) { entry.note = event.target.value; saveWatchlist(); }
     });
     $("#playerDossier").addEventListener("change", (event) => {
       if (event.target.id !== "compareSelect") return;
       state.compareId = event.target.value || null;
       renderPlayerDossier();
+      syncHash();
+    });
+    $("#watchlistBar").addEventListener("click", (event) => {
+      const jump = event.target.closest("[data-watch-jump]");
+      if (jump) {
+        const target = state.players.find((item) => item.id === jump.dataset.watchJump);
+        if (target) {
+          state.playerComp = target.comp;
+          state.playerTeam = "ALL";
+          state.playerPos = "ALL";
+          state.playerQuery = "";
+          if (Number(target.min || 0) < 270) state.minMinutes = false;
+          state.playerId = target.id;
+          state.compareId = null;
+          renderPlayerControls();
+          renderPlayerList();
+          syncHash();
+        }
+        return;
+      }
+      const del = event.target.closest("[data-watch-del]");
+      if (del) {
+        state.watchlist = state.watchlist.filter((item) => item.id !== del.dataset.watchDel);
+        saveWatchlist();
+        renderWatchlistBar();
+        renderPlayerDossier();
+        return;
+      }
+      if (event.target.id === "exportWatchlistBtn") {
+        downloadJson(`goalscope_watchlist_${new Date().toISOString().slice(0, 10)}.json`, {
+          schema: "goalscope.watchlist.v1",
+          exportedAt: new Date().toISOString(),
+          items: state.watchlist,
+        });
+        flashBtn(event.target, "已导出");
+        return;
+      }
+      if (event.target.id === "clearWatchlistBtn") {
+        state.watchlist = [];
+        saveWatchlist();
+        renderWatchlistBar();
+        renderPlayerDossier();
+      }
+    });
+    $("#watchlistBar").addEventListener("change", (event) => {
+      if (event.target.id !== "importWatchlistInput") return;
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const list = Array.isArray(parsed) ? parsed : parsed.items;
+          if (!Array.isArray(list)) throw new Error("JSON 格式不正确");
+          const validIds = new Set(state.players.map((p) => p.id));
+          const map = new Map(state.watchlist.map((item) => [item.id, item]));
+          for (const raw of list) {
+            if (!raw || !validIds.has(raw.id)) continue;
+            const player = state.players.find((p) => p.id === raw.id);
+            map.set(raw.id, {
+              id: raw.id,
+              comp: player.comp,
+              name: player.name,
+              teamCn: player.teamCn || player.team,
+              pos: player.pos || "",
+              note: typeof raw.note === "string" ? raw.note.slice(0, 300) : "",
+              addedAt: typeof raw.addedAt === "string" ? raw.addedAt : new Date().toISOString().slice(0, 10),
+            });
+          }
+          state.watchlist = Array.from(map.values());
+          saveWatchlist();
+          renderWatchlistBar();
+          renderPlayerDossier();
+        } catch (err) {
+          alert(`导入失败：${err.message}`);
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+    $("#copyPlayerLinkBtn")?.addEventListener("click", (event) => copyShareLink(event.currentTarget, "players"));
+    $("#copyTeamLinkBtn")?.addEventListener("click", (event) => copyShareLink(event.currentTarget, "teams"));
+    document.addEventListener("click", (event) => {
+      if (event.target.id === "copyMatchLinkBtn") copyShareLink(event.target, "matches");
     });
 
     $("#teamComp").addEventListener("change", (event) => {
       state.teamComp = event.target.value;
       state.team = defaultTeam(state.teamComp);
       renderTeamsView();
+      syncHash();
     });
     $("#teamScatter").addEventListener("click", (event) => {
       const node = event.target.closest("[data-team]");
       if (!node) return;
       state.team = node.dataset.team;
       renderTeamsView();
+      syncHash();
     });
     $("#teamRank").addEventListener("click", (event) => {
       const node = event.target.closest("[data-team]");
       if (!node) return;
       state.team = node.dataset.team;
       renderTeamsView();
+      syncHash();
     });
     document.addEventListener("click", (event) => {
       const button = event.target.closest("[data-print]");
@@ -1237,8 +1594,8 @@
       printCurrent(button.dataset.print);
     });
     window.addEventListener("hashchange", () => {
-      const view = location.hash.replace("#", "");
-      if (["matches", "players", "teams", "model", "data"].includes(view)) showView(view, false);
+      const view = applyHashState();
+      showView(view, false);
     });
   }
 
@@ -1250,16 +1607,19 @@
       showError(`需要 HTTP 服务器打开 data/*.json；错误：${error.message}`);
       return;
     }
+    state.watchlist = loadWatchlist();
     const euroFinal = defaultMatch("euro2024");
     state.matchComp = "euro2024";
     state.matchId = euroFinal.id;
     state.playerComp = "euro2024";
     state.teamComp = "euro2024";
     state.team = defaultTeam("euro2024");
+    const initialView = applyHashState();
     renderMatchCompTabs();
     renderMobileMatchPickers();
     renderMatchList();
     renderMatchView();
+    renderWatchlistBar();
     renderPlayerControls();
     renderPlayerList();
     renderTeamControls();
@@ -1267,8 +1627,7 @@
     renderModelView();
     renderDataView();
     attachEvents();
-    const hash = location.hash.replace("#", "");
-    showView(["matches", "players", "teams", "model", "data"].includes(hash) ? hash : "matches", false);
+    showView(initialView, false);
   }
 
   init();

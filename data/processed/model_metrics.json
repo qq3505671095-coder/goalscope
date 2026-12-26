@@ -468,6 +468,488 @@
     "flag_note": "二值特征取 1 相对于取 0 的赔率比。",
     "cat_note": "类别相对于该变量参考类别的赔率比。"
   },
+  "model_comparison": [
+    {
+      "id": "logistic_360_c0.1",
+      "label": "逻辑回归 + 360°（C=0.1）",
+      "family": "logistic",
+      "c": 0.1,
+      "is_baseline": false,
+      "log_loss": 0.25635,
+      "brier": 0.07219,
+      "auc": 0.7909,
+      "ece": 0.0176,
+      "calibration_slope": 0.08,
+      "mean_pred": 0.0914,
+      "goal_rate": 0.0914,
+      "n": 2734,
+      "goals": 250,
+      "delta_ll_vs_context": {
+        "delta": -0.01004,
+        "ci_low": -0.01747,
+        "ci_high": -0.0035
+      },
+      "delta_brier_vs_context": {
+        "delta": -0.00148,
+        "ci_low": -0.00315,
+        "ci_high": 3e-05
+      }
+    },
+    {
+      "id": "logistic_360_c0.3",
+      "label": "逻辑回归 + 360°（C=0.3）",
+      "family": "logistic",
+      "c": 0.3,
+      "is_baseline": false,
+      "log_loss": 0.25698,
+      "brier": 0.07213,
+      "auc": 0.7913,
+      "ece": 0.01751,
+      "calibration_slope": 0.075,
+      "mean_pred": 0.0914,
+      "goal_rate": 0.0914,
+      "n": 2734,
+      "goals": 250,
+      "delta_ll_vs_context": {
+        "delta": -0.0094,
+        "ci_low": -0.01577,
+        "ci_high": -0.00385
+      },
+      "delta_brier_vs_context": {
+        "delta": -0.00154,
+        "ci_low": -0.00303,
+        "ci_high": -0.00019
+      }
+    },
+    {
+      "id": "logistic_360_c1.0",
+      "label": "逻辑回归 + 360°（C=1.0）",
+      "family": "logistic",
+      "c": 1.0,
+      "is_baseline": true,
+      "log_loss": 0.26024,
+      "brier": 0.07249,
+      "auc": 0.7883,
+      "ece": 0.014,
+      "calibration_slope": 0.069,
+      "mean_pred": 0.0916,
+      "goal_rate": 0.0914,
+      "n": 2734,
+      "goals": 250,
+      "delta_ll_vs_context": {
+        "delta": -0.00615,
+        "ci_low": -0.01152,
+        "ci_high": -0.00147
+      },
+      "delta_brier_vs_context": {
+        "delta": -0.00119,
+        "ci_low": -0.00252,
+        "ci_high": 0.00011
+      }
+    },
+    {
+      "id": "logistic_360_c3.0",
+      "label": "逻辑回归 + 360°（C=3.0）",
+      "family": "logistic",
+      "c": 3.0,
+      "is_baseline": false,
+      "log_loss": 0.26264,
+      "brier": 0.07294,
+      "auc": 0.7843,
+      "ece": 0.01698,
+      "calibration_slope": 0.066,
+      "mean_pred": 0.0918,
+      "goal_rate": 0.0914,
+      "n": 2734,
+      "goals": 250,
+      "delta_ll_vs_context": {
+        "delta": -0.00375,
+        "ci_low": -0.00891,
+        "ci_high": 0.00089
+      },
+      "delta_brier_vs_context": {
+        "delta": -0.00074,
+        "ci_low": -0.002,
+        "ci_high": 0.00053
+      }
+    },
+    {
+      "id": "hgb_360_calibrated",
+      "label": "GBDT + 360°（正则+Sigmoid校准）",
+      "family": "hgb_calibrated",
+      "c": null,
+      "is_baseline": false,
+      "log_loss": 0.26558,
+      "brier": 0.0746,
+      "auc": 0.7636,
+      "ece": 0.01548,
+      "calibration_slope": 0.104,
+      "mean_pred": 0.0902,
+      "goal_rate": 0.0914,
+      "n": 2734,
+      "goals": 250,
+      "delta_ll_vs_context": {
+        "delta": -0.00081,
+        "ci_low": -0.01068,
+        "ci_high": 0.00788
+      },
+      "delta_brier_vs_context": {
+        "delta": 0.00093,
+        "ci_low": -0.00112,
+        "ci_high": 0.00301
+      }
+    },
+    {
+      "id": "hgb_360_raw",
+      "label": "GBDT + 360°（原始）",
+      "family": "hgb",
+      "c": null,
+      "is_baseline": false,
+      "log_loss": 0.2874,
+      "brier": 0.07784,
+      "auc": 0.748,
+      "ece": 0.03421,
+      "calibration_slope": 0.049,
+      "mean_pred": 0.0792,
+      "goal_rate": 0.0914,
+      "n": 2734,
+      "goals": 250,
+      "delta_ll_vs_context": {
+        "delta": 0.02102,
+        "ci_low": 0.00744,
+        "ci_high": 0.03486
+      },
+      "delta_brier_vs_context": {
+        "delta": 0.00417,
+        "ci_low": 0.00108,
+        "ci_high": 0.00724
+      }
+    }
+  ],
+  "slice_diagnostics": [
+    {
+      "dimension": "distance_zone",
+      "dimension_label": "射门距离",
+      "slice": "近门（<12m）",
+      "n": 691,
+      "goals": 128,
+      "goal_rate": 0.1852,
+      "matches": 114,
+      "context_log_loss": 0.43353,
+      "full_360_log_loss": 0.42533,
+      "context_brier": 0.13169,
+      "full_360_brier": 0.12868,
+      "delta_log_loss": {
+        "delta": -0.0082,
+        "ci_low": -0.02115,
+        "ci_high": 0.00397
+      },
+      "delta_brier": {
+        "delta": -0.00302,
+        "ci_low": -0.00725,
+        "ci_high": 0.00104
+      }
+    },
+    {
+      "dimension": "distance_zone",
+      "dimension_label": "射门距离",
+      "slice": "中距离（12–18m）",
+      "n": 679,
+      "goals": 74,
+      "goal_rate": 0.109,
+      "matches": 114,
+      "context_log_loss": 0.32457,
+      "full_360_log_loss": 0.31898,
+      "context_brier": 0.09409,
+      "full_360_brier": 0.09369,
+      "delta_log_loss": {
+        "delta": -0.00559,
+        "ci_low": -0.01592,
+        "ci_high": 0.00438
+      },
+      "delta_brier": {
+        "delta": -0.0004,
+        "ci_low": -0.00355,
+        "ci_high": 0.00235
+      }
+    },
+    {
+      "dimension": "distance_zone",
+      "dimension_label": "射门距离",
+      "slice": "禁区外（≥18m）",
+      "n": 1364,
+      "goals": 48,
+      "goal_rate": 0.0352,
+      "matches": 115,
+      "context_log_loss": 0.15275,
+      "full_360_log_loss": 0.14736,
+      "context_brier": 0.03412,
+      "full_360_brier": 0.03347,
+      "delta_log_loss": {
+        "delta": -0.00538,
+        "ci_low": -0.0125,
+        "ci_high": 0.00111
+      },
+      "delta_brier": {
+        "delta": -0.00065,
+        "ci_low": -0.00209,
+        "ci_high": 0.00044
+      }
+    },
+    {
+      "dimension": "cone_crowding",
+      "dimension_label": "射门锥防守人数",
+      "slice": "空位（0人）",
+      "n": 1270,
+      "goals": 170,
+      "goal_rate": 0.1339,
+      "matches": 115,
+      "context_log_loss": 0.34183,
+      "full_360_log_loss": 0.33781,
+      "context_brier": 0.09932,
+      "full_360_brier": 0.09915,
+      "delta_log_loss": {
+        "delta": -0.00402,
+        "ci_low": -0.01262,
+        "ci_high": 0.00425
+      },
+      "delta_brier": {
+        "delta": -0.00017,
+        "ci_low": -0.00274,
+        "ci_high": 0.00236
+      }
+    },
+    {
+      "dimension": "cone_crowding",
+      "dimension_label": "射门锥防守人数",
+      "slice": "常规阻挡（1–2人）",
+      "n": 1278,
+      "goals": 74,
+      "goal_rate": 0.0579,
+      "matches": 115,
+      "context_log_loss": 0.21007,
+      "full_360_log_loss": 0.20202,
+      "context_brier": 0.05434,
+      "full_360_brier": 0.05224,
+      "delta_log_loss": {
+        "delta": -0.00804,
+        "ci_low": -0.01528,
+        "ci_high": -0.00144
+      },
+      "delta_brier": {
+        "delta": -0.0021,
+        "ci_low": -0.00348,
+        "ci_high": -0.00081
+      }
+    },
+    {
+      "dimension": "cone_crowding",
+      "dimension_label": "射门锥防守人数",
+      "slice": "密集封堵（≥3人）",
+      "n": 186,
+      "goals": 6,
+      "goal_rate": 0.0323,
+      "matches": 89,
+      "context_log_loss": 0.13824,
+      "full_360_log_loss": 0.13062,
+      "context_brier": 0.03141,
+      "full_360_brier": 0.02958,
+      "delta_log_loss": {
+        "delta": -0.00762,
+        "ci_low": -0.02324,
+        "ci_high": 0.01377
+      },
+      "delta_brier": {
+        "delta": -0.00182,
+        "ci_low": -0.00371,
+        "ci_high": -0.00018
+      }
+    },
+    {
+      "dimension": "keeper_line",
+      "dimension_label": "门将站位",
+      "slice": "门线附近（<2.5m）",
+      "n": 1818,
+      "goals": 148,
+      "goal_rate": 0.0814,
+      "matches": 115,
+      "context_log_loss": 0.24765,
+      "full_360_log_loss": 0.24382,
+      "context_brier": 0.06591,
+      "full_360_brier": 0.06449,
+      "delta_log_loss": {
+        "delta": -0.00383,
+        "ci_low": -0.00861,
+        "ci_high": 0.00084
+      },
+      "delta_brier": {
+        "delta": -0.00142,
+        "ci_low": -0.00263,
+        "ci_high": -0.00036
+      }
+    },
+    {
+      "dimension": "keeper_line",
+      "dimension_label": "门将站位",
+      "slice": "出击前压（≥2.5m）",
+      "n": 916,
+      "goals": 102,
+      "goal_rate": 0.1114,
+      "matches": 115,
+      "context_log_loss": 0.30356,
+      "full_360_log_loss": 0.29283,
+      "context_brier": 0.08908,
+      "full_360_brier": 0.08836,
+      "delta_log_loss": {
+        "delta": -0.01074,
+        "ci_low": -0.02287,
+        "ci_high": 0.00027
+      },
+      "delta_brier": {
+        "delta": -0.00072,
+        "ci_low": -0.00406,
+        "ci_high": 0.00268
+      }
+    },
+    {
+      "dimension": "pressure",
+      "dimension_label": "受迫状态",
+      "slice": "无压迫",
+      "n": 2109,
+      "goals": 202,
+      "goal_rate": 0.0958,
+      "matches": 115,
+      "context_log_loss": 0.27233,
+      "full_360_log_loss": 0.26666,
+      "context_brier": 0.07528,
+      "full_360_brier": 0.07436,
+      "delta_log_loss": {
+        "delta": -0.00567,
+        "ci_low": -0.01228,
+        "ci_high": 0.00015
+      },
+      "delta_brier": {
+        "delta": -0.00091,
+        "ci_low": -0.00264,
+        "ci_high": 0.00074
+      }
+    },
+    {
+      "dimension": "pressure",
+      "dimension_label": "受迫状态",
+      "slice": "受迫射门",
+      "n": 625,
+      "goals": 48,
+      "goal_rate": 0.0768,
+      "matches": 111,
+      "context_log_loss": 0.24632,
+      "full_360_log_loss": 0.23858,
+      "context_brier": 0.06827,
+      "full_360_brier": 0.06616,
+      "delta_log_loss": {
+        "delta": -0.00774,
+        "ci_low": -0.01725,
+        "ci_high": 0.00209
+      },
+      "delta_brier": {
+        "delta": -0.00211,
+        "ci_low": -0.00436,
+        "ci_high": 0.00012
+      }
+    },
+    {
+      "dimension": "body_group",
+      "dimension_label": "射门部位",
+      "slice": "脚射（左右脚）",
+      "n": 2234,
+      "goals": 200,
+      "goal_rate": 0.0895,
+      "matches": 115,
+      "context_log_loss": 0.25597,
+      "full_360_log_loss": 0.24786,
+      "context_brier": 0.07108,
+      "full_360_brier": 0.06958,
+      "delta_log_loss": {
+        "delta": -0.00811,
+        "ci_low": -0.01405,
+        "ci_high": -0.0026
+      },
+      "delta_brier": {
+        "delta": -0.0015,
+        "ci_low": -0.00301,
+        "ci_high": -6e-05
+      }
+    },
+    {
+      "dimension": "body_group",
+      "dimension_label": "射门部位",
+      "slice": "头球",
+      "n": 480,
+      "goals": 46,
+      "goal_rate": 0.0958,
+      "matches": 114,
+      "context_log_loss": 0.28884,
+      "full_360_log_loss": 0.28776,
+      "context_brier": 0.08204,
+      "full_360_brier": 0.08173,
+      "delta_log_loss": {
+        "delta": -0.00107,
+        "ci_low": -0.0101,
+        "ci_high": 0.00825
+      },
+      "delta_brier": {
+        "delta": -0.00031,
+        "ci_low": -0.00293,
+        "ci_high": 0.00229
+      }
+    },
+    {
+      "dimension": "one_on_one",
+      "dimension_label": "机会类型",
+      "slice": "普通射门",
+      "n": 2603,
+      "goals": 223,
+      "goal_rate": 0.0857,
+      "matches": 115,
+      "context_log_loss": 0.25821,
+      "full_360_log_loss": 0.25244,
+      "context_brier": 0.07069,
+      "full_360_brier": 0.06968,
+      "delta_log_loss": {
+        "delta": -0.00577,
+        "ci_low": -0.01115,
+        "ci_high": -0.00082
+      },
+      "delta_brier": {
+        "delta": -0.00101,
+        "ci_low": -0.00232,
+        "ci_high": 0.00027
+      }
+    },
+    {
+      "dimension": "one_on_one",
+      "dimension_label": "机会类型",
+      "slice": "单刀（1v1）",
+      "n": 131,
+      "goals": 27,
+      "goal_rate": 0.2061,
+      "matches": 82,
+      "context_log_loss": 0.42883,
+      "full_360_log_loss": 0.41524,
+      "context_brier": 0.133,
+      "full_360_brier": 0.12824,
+      "delta_log_loss": {
+        "delta": -0.0136,
+        "ci_low": -0.07557,
+        "ci_high": 0.02999
+      },
+      "delta_brier": {
+        "delta": -0.00476,
+        "ci_low": -0.02058,
+        "ci_high": 0.00813
+      }
+    }
+  ],
   "ablation": [
     {
       "log_loss": 0.26024,

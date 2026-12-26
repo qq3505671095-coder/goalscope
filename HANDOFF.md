@@ -47,4 +47,5 @@ py -3 -m unittest discover -s tests -v
 - 球队 xG 差字段在 JSON 里是受保护字段；前端用 `xGPm - xGAPm` 计算，避免硬编码字段名。
 - 页面通过 `fetch` 读取 JSON，本地需 HTTP 服务器（如 `py -3 -m http.server 8821 --bind 127.0.0.1` 在 `docs` 目录）。
 - 打印通过 `#printArea` + `window.print()`；改动后检查 `@media print`。
-- 旧 `?focus=&tab=` 搜索深链不再使用；页面内的比赛索引和球探筛选就是领域搜索。
+- 旧 `?focus=&tab=` 搜索深链不再使用；现使用纯状态 URL hash（`#matches?comp=&match=` / `#players?comp=&player=&compare=` / `#teams?comp=&team=`）与 `localStorage["goalscope.watchlist.v1"]` 球探关注清单（支持 JSON 导出/导入）。
+- 2026-12-26 新增：`goalscope/model.py` 输出 `slice_diagnostics`（14 个战术场景按比赛配对 bootstrap，纠正 `Head` 字符串口径）与 `model_comparison`（Logistic C=0.1/0.3/1.0/3.0 与正则+Sigmoid 校准 GBDT，主基线仍保留 C=1.0）。`report.py` 不再生成面试草稿文件；`verify.yml` 已加 `git diff --exit-code` 防漂移校验。
